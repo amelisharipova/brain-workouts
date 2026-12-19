@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Market sizing gym</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1240e0">
+<link rel="icon" type="image/png" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sizing Gym">
+
+<meta name="claude:search" content="A daily practice game for consulting case interview market sizing (Fermi estimation). Solve a case of the day, lock in an estimate, get an accuracy score and a step-by-step model solution, run a 60-second mental math sprint, and quiz yourself on key numbers like US population and households. Tracks streaks, XP levels and progress, like Duolingo or LeetCode for case prep.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d12,#e9ecf5);--mut:light-dark(#4a5163,#a0a9c0);--zone:light-dark(#eef2ff,#131a33);--line:light-dark(#d3dbf5,#27325c);--co:#1240e0;--co2:light-dark(#1240e0,#7d98ff);--strip:light-dark(#1240e0,#14246a);--hot:#ff4d2e;--ok:light-dark(#0b7a43,#3fd48a);--hd:"Space Grotesk",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:var(--hd);font-weight:600;line-height:1.1;margin:0}
+button,input,textarea{font:inherit;color:inherit}
+.btn{min-height:44px;padding:10px 18px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-weight:600;cursor:pointer}
+.btn:hover{border-color:var(--co2)}.primary{background:var(--co);border-color:var(--co);color:#fff}.primary:hover{filter:brightness(1.1)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+input,textarea{font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:10px 12px;width:100%}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--zone);color:var(--co2)}
+.small{font-size:14px;color:var(--mut)}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:14px;color:var(--mut);font-weight:600}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<style>
+/* game pieces */
+.kp{display:none;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.key{min-height:54px;border-radius:12px;border:0;background:rgba(255,255,255,.16);color:#fff;font:700 22px var(--hd);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;box-shadow:0 3px 0 rgba(0,0,0,.22)}
+.key:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.22)}
+.key.fn{background:rgba(255,255,255,.28)}.key.go{background:#fff;color:#0b0d12;font-size:17px}
+@media (pointer:coarse),(max-width:720px){.kp{display:grid}.desk{display:none!important}}
+.spbox:not(.live) .kp{display:none}.spbox.live #sp-go{display:none}
+.dcard :focus-visible,.fc :focus-visible,.spbox :focus-visible{outline-color:#fff}
+@media(max-width:720px){body.focus header,body.focus nav{display:none}body.focus main{padding-top:calc(env(safe-area-inset-top) + 14px);padding-bottom:calc(24px + env(safe-area-inset-bottom))}body.focus .tips,body.focus #sp-rev{display:none}}
+.dbar{height:6px;background:rgba(255,255,255,.25);border-radius:3px;overflow:hidden}.dbar i{display:block;height:100%;background:#fff;border-radius:3px}
+.dclock{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.16);border-radius:99px;padding:4px 12px}
+.dclock b{font:700 20px var(--hd);font-variant-numeric:tabular-nums;min-width:3.2ch}
+.dsub{display:flex;justify-content:space-between;gap:10px;font-size:15px;opacity:.95}
+.dresult{display:flex;justify-content:center;align-items:baseline;gap:12px;border-radius:14px;padding:6px 10px}
+.dresult b{font:700 52px/1.05 var(--hd);font-variant-numeric:tabular-nums}.dresult span{font-size:20px;opacity:.85}
+.dresult.hs{background:#f5b301;color:#3a2a00}
+.hsl{font-size:13px;color:var(--mut)}
+.combo{min-height:0;font:700 16px var(--hd);color:#ffe08a;letter-spacing:.01em}
+.combo:empty{display:none}
+.okf{animation:okf .45s ease}.shake{animation:shake .4s ease}
+@keyframes okf{0%{box-shadow:0 0 0 0 rgba(63,212,138,.9)}100%{box-shadow:0 0 0 18px rgba(63,212,138,0)}}
+@keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+.spbox,.fc,.dcard{position:relative}
+.pop{position:absolute;right:18px;top:14px;font:700 22px var(--hd);color:#a8f5c9;pointer-events:none;animation:pop .95s ease forwards}
+@keyframes pop{0%{opacity:0;transform:translateY(8px) scale(.8)}20%{opacity:1;transform:translateY(0) scale(1.1)}100%{opacity:0;transform:translateY(-34px)}}
+.conf{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
+.conf i{position:absolute;top:-16px;width:9px;height:14px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+#toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:#0b0d12;color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;z-index:70;transition:opacity .2s,transform .2s;max-width:calc(100% - 32px);text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.sndb{min-height:40px;padding:6px 12px;font-size:14px}
+.sndb[aria-pressed=false]{color:var(--mut)}
+.spbox.hurry #sp-t{color:#ffd0c6}
+@media(max-width:720px){
+  .sp{gap:14px}.spbox{padding:18px;border-radius:16px;gap:12px}.sptime{font-size:40px}.spq{font-size:34px}
+  .spbox input,.fc input{font-size:26px;padding:10px 14px;text-align:center}
+  .fc{padding:18px;border-radius:16px}.fc h2{font-size:26px}
+  .tips{padding:18px}
+}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--strip);color:#fff}
+.hin{max-width:1240px;margin:auto;padding:calc(env(safe-area-inset-top) + 22px) max(20px,env(safe-area-inset-right)) 18px max(20px,env(safe-area-inset-left));display:flex;flex-wrap:wrap;gap:16px 40px;align-items:flex-end;justify-content:space-between}
+header h1{font-size:clamp(30px,4.4vw,46px)}
+header p{margin:6px 0 0;opacity:.85;font-size:15px}
+.stats{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-end}
+.stat{color:inherit;text-decoration:none}
+.stat b{display:block;font:700 30px/1 var(--hd)}.stat span{font-size:13px;opacity:.85}
+.stat.fire b{color:#ffd0c6}
+#h-level{font-size:20px}
+.xpbar{height:8px;background:rgba(255,255,255,.25);border-radius:4px;width:170px;margin-top:6px}.xpbar i{display:block;height:100%;background:#fff;border-radius:4px;width:0;transition:width .6s}
+#sync{font-size:12px;opacity:.8;width:100%;text-align:right;margin-top:-6px}
+nav{background:var(--zone);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+nav .in{display:flex;gap:2px;overflow-x:auto;max-width:1240px;margin:auto;padding:0 10px}
+nav a{flex:none;display:flex;align-items:center;gap:8px;padding:12px 14px;text-decoration:none;color:var(--ink);font-weight:600;border-bottom:3px solid transparent}
+nav a svg{width:20px;height:20px;flex:none}
+nav a[aria-current=page]{border-color:var(--co2);color:var(--co2)}
+nav a.resume{color:var(--hot)}
+main{max-width:1240px;margin:auto;padding:26px max(20px,env(safe-area-inset-right)) 70px max(20px,env(safe-area-inset-left))}
+[hidden]{display:none!important}
+@media(max-width:720px){
+  .hin{padding:calc(env(safe-area-inset-top) + 12px) 16px 12px;gap:6px;align-items:center}
+  header h1{font-size:20px}header p,#sync,#h-next{display:none}
+  .stats{width:100%;gap:18px;flex-wrap:nowrap;align-items:flex-end}
+  .stat b{font-size:24px}.stat span{font-size:13px;white-space:nowrap}
+  .stat.lvl{margin-left:auto;text-align:right}#h-level{font-size:16px}
+  .xpbar{width:120px;margin-left:auto}
+  nav{position:fixed;top:auto;bottom:0;left:0;right:0;border-top:1px solid var(--line);border-bottom:0;background:var(--bg);padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -6px 20px rgba(0,0,0,.06)}
+  nav .in{padding:0;gap:0;overflow:visible}
+  nav a{flex:1 1 0;flex-direction:column;gap:2px;padding:7px 2px 6px;font-size:13px;min-height:58px;justify-content:center;border-bottom:0;border-top:3px solid transparent;color:var(--mut)}
+  nav a svg{width:24px;height:24px}
+  nav a[aria-current=page]{border-top-color:var(--co2);color:var(--co2)}
+  nav a.dk{display:none}
+  nav a.resume{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(70px + env(safe-area-inset-bottom));flex:none;flex-direction:row;min-height:44px;padding:10px 18px;border:0;border-radius:99px;background:var(--hot);color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.2);white-space:nowrap}
+  main{padding:18px 16px calc(100px + env(safe-area-inset-bottom))}
+}
+</style>
+<header><div class="hin">
+  <div><h1>Market sizing gym</h1><p>One case a day. Structure first, then math.</p></div>
+  <div class="stats">
+    <div class="stat fire"><b id="h-streak">0</b><span>day streak</span></div>
+    <a class="stat" href="#progress"><b id="h-solved">0</b><span>cases done ›</span></a>
+    <div class="stat lvl"><b id="h-level">Analyst</b><span id="h-xp">0 XP</span><span id="h-next"></span><div class="xpbar"><i id="h-bar"></i></div></div>
+  </div>
+  <div id="sync">Saved on this device</div>
+</div></header>
+<nav aria-label="Main"><div class="in">
+  <a href="#case" class="resume" id="nav-case" hidden>Back to your case</a>
+  <a href="#today"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><circle cx="12" cy="15.5" r="1.6" fill="currentColor"/></svg><span>Today</span></a>
+  <a href="#library"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg><span>Cases</span></a>
+  <a href="#drills"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span>Drills</span></a>
+  <a href="#sprint"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="14" r="7.5"/><path d="M12 14V10M10 2h4M18.5 6.5l1.5-1.5"/></svg><span>Sprint</span></a>
+  <a href="#numbers" class="dk"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9h15M4 15h15M10 3 8 21M16 3l-2 18"/></svg><span>Numbers</span></a>
+  <a href="#progress"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11M10 20V5M16 20v-7M22 20H2"/></svg><span>Stats</span></a>
+</div></nav>
+
+<main>
+
+<style>
+.tgrid{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.tgrid{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}}
+.tcase{background:var(--co);color:#fff;border-radius:14px;padding:clamp(22px,4vw,40px);display:flex;flex-direction:column;gap:16px;min-height:320px}
+.tcase .tag{background:rgba(255,255,255,.18);color:#fff}
+.tcase h2{font-size:clamp(28px,3.6vw,44px)}
+.tcase .meta{opacity:.85}
+.tcase .btn{background:#fff;color:#0b0d12;border-color:#fff;align-self:flex-start;font-size:17px;padding:12px 24px}
+.tcase .done{background:rgba(255,255,255,.14);border-radius:10px;padding:14px 16px}
+.goals{background:var(--zone);border-radius:14px;padding:24px}
+.goals h3{font-size:22px;margin-bottom:12px}
+.goal{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.goal:last-of-type{border:0}
+.dot{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:14px;font-weight:700}
+.dot.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.goal a{margin-left:auto;font-weight:600;color:var(--co2);white-space:nowrap}
+.steps5{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-top:28px}
+.steps5 div{border-top:3px solid var(--co2);padding-top:10px}
+.steps5 b{font-family:var(--hd);font-size:18px;display:block}
+.steps5 span{font-size:14px;color:var(--mut)}
+.resume-b{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;background:color-mix(in srgb,var(--hot) 14%,var(--bg));border-left:5px solid var(--hot);border-radius:10px;padding:14px 18px;margin-bottom:18px}
+.tact{display:flex;flex-wrap:wrap;gap:6px}.tact .btn{min-height:40px;padding:6px 12px;font-size:14px}
+</style>
+<section class="view" id="v-today">
+  <div id="t-resume"></div>
+  <div class="tgrid">
+    <div class="tcase" id="t-case"></div>
+    <div class="goals"><h3>Daily goals</h3><div id="t-goals"></div><p class="small" style="margin:12px 0 0">Your streak counts days with at least one case.</p></div>
+  </div>
+  <h3 style="margin-top:34px;font-size:22px">The method, every time</h3>
+  <div class="steps5">
+    <div><b>1. Clarify</b><span>Geography, time period, units or dollars, what counts.</span></div>
+    <div><b>2. Pick an approach</b><span>Demand side (people × usage × price) or supply side (locations × capacity).</span></div>
+    <div><b>3. Structure out loud</b><span>Write the equation before touching numbers.</span></div>
+    <div><b>4. Round, then multiply</b><span>300M, not 334M. Track zeros carefully.</span></div>
+    <div><b>5. Sanity check + so what</b><span>Check from another angle, then say what the number means.</span></div>
+  </div>
+</section>
+
+<style>
+.chead{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.timer{margin-left:auto;font:700 24px var(--hd);font-variant-numeric:tabular-nums}.timer.over{color:var(--hot)}
+.cq{font-size:clamp(26px,3.4vw,40px);margin:18px 0 22px;max-width:28ch}
+.cgrid{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.cgrid{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}}
+.cgrid label{display:block;font-weight:600;margin-bottom:8px}
+#notes{min-height:240px;resize:vertical;line-height:1.5}
+.ans{background:var(--zone);border-radius:12px;padding:22px;display:flex;flex-direction:column;gap:12px;align-self:start}
+#est{font:700 26px var(--hd);padding:12px 14px}
+#parsed{min-height:22px;font-size:14px;color:var(--mut)}
+.hintbox{margin-top:12px;background:var(--zone);border-left:4px solid var(--co2);padding:12px 16px;border-radius:6px}
+.res{margin-top:30px;border-top:3px solid var(--co2);padding-top:24px}
+.verdict{display:flex;flex-wrap:wrap;gap:12px 40px;align-items:flex-end}
+.verdict h2{font-size:clamp(30px,4vw,44px)}
+.verdict .pts{font:700 44px/1 var(--hd);color:var(--co2)}
+.cmp{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:10px}.cmp b{font-family:var(--hd);font-size:22px}
+.gauge{position:relative;height:36px;margin:34px 0 30px;border-radius:6px;background:linear-gradient(90deg,var(--zone) 0 35%,color-mix(in srgb,var(--ok) 22%,var(--zone)) 35% 45%,color-mix(in srgb,var(--ok) 45%,var(--zone)) 45% 55%,color-mix(in srgb,var(--ok) 22%,var(--zone)) 55% 65%,var(--zone) 65%)}
+.gauge .bm{position:absolute;left:50%;top:-6px;bottom:-6px;width:3px;margin-left:-1px;background:var(--ink)}
+.gauge .you{position:absolute;top:50%;width:22px;height:22px;border-radius:50%;background:var(--hot);transform:translate(-50%,-50%);border:3px solid var(--bg)}
+.gauge .yl{position:absolute;top:-26px;transform:translateX(-50%);font-size:13px;font-weight:700;color:var(--hot);white-space:nowrap}
+.gauge .lb{position:absolute;top:40px;transform:translateX(-50%);font-size:12px;color:var(--mut);white-space:nowrap}
+.ck{display:grid;gap:6px;margin:10px 0 0}
+.ck label{display:flex;gap:12px;align-items:center;min-height:44px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.ck input{width:22px;height:22px;flex:none;accent-color:var(--co)}
+.bd{display:grid;gap:22px;margin-top:20px}
+.bd h4{font-size:19px;margin-bottom:6px}
+.bd ul{margin:0;padding-left:20px}.bd p{margin:0}
+.formula{font:600 19px var(--hd);background:var(--zone);padding:14px 16px;border-radius:8px}
+.trap{background:color-mix(in srgb,var(--hot) 12%,var(--bg));border-left:4px solid var(--hot);padding:14px 16px;border-radius:6px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.ways{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.way{min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-weight:600;cursor:pointer}
+.way[aria-selected=true]{background:var(--co);border-color:var(--co);color:#fff}
+#nb{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--bg);border-left:1px solid var(--line);box-shadow:-12px 0 40px rgba(0,0,0,.18);z-index:30;overflow-y:auto;padding:20px;transform:translateX(105%);transition:transform .2s;visibility:hidden}
+#nb.open{transform:none;visibility:visible}
+#nb .nbh{display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:-20px;background:var(--bg);padding:6px 0 12px}
+#nb h4{font-size:16px;margin:16px 0 4px;color:var(--co2)}
+.nbr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.nbr b{font-family:var(--hd);white-space:nowrap}.nbr .small{grid-column:1/-1}
+#nb-live{font:700 18px var(--hd);font-variant-numeric:tabular-nums}
+</style>
+<section class="view" id="v-case" hidden></section>
+
+<style>
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 20px}
+.chip{min-height:40px;padding:6px 14px;border-radius:99px;border:1px solid var(--line);background:var(--bg);font-weight:600;cursor:pointer;font-size:15px}
+.chip[aria-pressed=true]{background:var(--co);border-color:var(--co);color:#fff}
+.lgrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.cc{text-align:left;border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--bg);cursor:pointer;display:flex;flex-direction:column;gap:8px;min-height:130px}
+.cc:hover{border-color:var(--co2)}
+.cc h4{font-size:19px}
+.cc .ft{margin-top:auto;display:flex;justify-content:space-between;font-size:14px;color:var(--mut)}
+.badge{font-weight:700;color:var(--ok)}.badge.new{color:var(--co2)}
+.stars{color:var(--co2);letter-spacing:1px}
+</style>
+<section class="view" id="v-library" hidden>
+  <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between">
+    <h2 style="font-size:clamp(28px,3.4vw,40px)">Case library</h2>
+    <button class="btn primary" id="rnd">Random new case</button>
+  </div>
+  <div class="chips" id="chips"></div>
+  <div class="lgrid" id="lgrid"></div>
+  <p class="small" style="margin-top:20px">Benchmarks are rounded public figures and shift year to year. In an interview, landing within 2× with a clean structure is a strong answer.</p>
+</section>
+
+<style>
+.sp{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.sp{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}}
+.spbox{background:var(--co);color:#fff;border-radius:14px;padding:clamp(22px,4vw,40px);display:flex;flex-direction:column;gap:16px}
+.sptop{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.sptime{font:700 56px/1 var(--hd);font-variant-numeric:tabular-nums}
+.spq{font:700 clamp(36px,6vw,64px)/1.05 var(--hd);min-height:1.2em}
+.spbox input{font:700 24px var(--hd);background:#fff;color:#0b0d12;border-color:#fff}
+.spbox .btn{background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.4)}
+.spbox .btn.primary{background:#fff;color:#0b0d12}
+#sp-fb{min-height:26px;font-weight:600}
+.tips{background:var(--zone);border-radius:14px;padding:24px}
+.tips h3{font-size:22px;margin-bottom:10px}.tips li{margin-bottom:8px}
+#sp-rev{margin-top:34px}#sp-rev .tiles{margin-top:12px}
+#sp-rev .weak{margin-top:16px;padding:14px 16px;background:color-mix(in srgb,var(--hot) 12%,var(--bg));border-left:4px solid var(--hot);border-radius:6px}
+.rev{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:10px}
+.rev li{border:1px solid var(--line);border-left:5px solid var(--ok);border-radius:8px;padding:12px 16px}
+.rev li.miss{border-left-color:var(--hot)}.rev li.skip{border-left-color:var(--mut)}
+.rq{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}.rq b{font:700 20px var(--hd)}
+.rs{font-size:13px;font-weight:700;color:var(--ok)}.miss .rs{color:var(--hot)}.skip .rs{color:var(--mut)}
+.rev p{margin:6px 0 0}
+#rv-f[aria-pressed=true]{background:var(--co);border-color:var(--co);color:#fff}
+</style>
+<section class="view" id="v-sprint" hidden>
+  <div class="sp">
+    <div class="spbox">
+      <div class="sptop"><div><div class="small" style="color:#fff;opacity:.8">Time left</div><div class="sptime" id="sp-t">60</div></div><div style="text-align:right">Score <b id="sp-s" style="font:700 30px var(--hd)">0</b><br><span style="opacity:.8">Best <span id="sp-b">0</span></span></div></div>
+      <div class="dbar"><i id="sp-bar" style="width:100%"></i></div>
+      <div class="spq" id="sp-q">Ready?</div>
+      <div class="combo" id="sp-c" aria-live="polite"></div>
+      <input id="sp-in" autocomplete="off" placeholder="e.g. 1.2B or 450K" disabled>
+      <div id="sp-kp"></div>
+      <div class="row" style="margin:0"><button class="btn primary" id="sp-go">Start 60-second sprint</button><button class="btn" id="sp-skip" disabled>Skip</button></div>
+      <div id="sp-fb"></div>
+    </div>
+    <div class="tips"><h3>Zero-counting tricks</h3><ul>
+      <li>Multiply the front digits, then add the zeros: 3M × 40 → 3 × 4 = 12, zeros 6 + 1 = 7 → 120M.</li>
+      <li>Think in powers: K = 10³, M = 10⁶, B = 10⁹, T = 10¹². 40K × 5M = 200 × 10⁹ = 200B.</li>
+      <li>Divide by cancelling zeros first: 2.4B ÷ 600 → 2,400M ÷ 600 = 4M.</li>
+      <li>Percentages: 25% is ÷4, 20% is ÷5, 15% is 10% + half of that.</li>
+      <li>Type answers with K, M, B or T. Within 1% counts.</li>
+      <li>Want to learn one trick at a time? Try <a href="#drills">Shortcut drills</a>.</li>
+    </ul></div>
+  </div>
+  <div id="sp-rev"></div>
+</section>
+
+<style>
+.fc{background:var(--co);color:#fff;border-radius:14px;padding:clamp(22px,4vw,40px);display:flex;flex-direction:column;gap:14px;max-width:760px}
+.fc .tag{background:rgba(255,255,255,.18);color:#fff;align-self:flex-start}
+.fc h2{font-size:clamp(28px,4vw,42px)}
+.fc input{font:700 24px var(--hd);background:#fff;color:#0b0d12;border-color:#fff}
+.fc .btn{background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.4)}.fc .btn.primary{background:#fff;color:#0b0d12}
+#fc-fb{min-height:24px}
+.backl{display:none;margin-bottom:10px;font-weight:600;color:var(--co2);text-decoration:none}@media(max-width:720px){.backl{display:inline-block}}
+.ngrid{display:grid;gap:24px;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));margin-top:16px}
+.ngrid h4{font-size:19px;margin-bottom:4px}
+.mk{color:var(--ok);font-weight:700}
+.nv{font:700 18px var(--hd);white-space:nowrap}
+</style>
+<section class="view" id="v-numbers" hidden>
+  <a href="#drills" class="backl">← Drills</a>
+  <div class="fc">
+    <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><span class="tag">Flashcard</span><span id="fc-m" style="opacity:.85"></span></div>
+    <h2 id="fc-q"></h2>
+    <input id="fc-in" autocomplete="off" placeholder="e.g. 130M">
+    <div id="fc-fb" aria-live="polite"></div>
+    <div id="fc-kp"></div>
+    <div class="row" style="margin:0"><button class="btn primary desk" id="fc-go">Check</button><button class="btn" id="fc-next">Next card</button></div>
+  </div>
+  <p class="small">Within 25% counts as right. Two right in a row marks a number as mastered.</p>
+  <h2 style="font-size:28px;margin-top:30px">Reference sheet</h2>
+  <div class="ngrid" id="ngrid"></div>
+  <p class="small" style="margin-top:18px">Rounded recent figures from public sources (Census, CDC, NCES, EIA and similar). Good enough for interviews; check before citing in real work.</p>
+</section>
+
+<style>
+.tiles{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.tile{background:var(--zone);border-radius:12px;padding:16px 18px}
+.tile b{display:block;font:700 34px/1.1 var(--hd)}.tile span{font-size:14px;color:var(--mut)}
+.pgrid{display:grid;gap:24px;grid-template-columns:minmax(0,1fr);margin-top:28px}
+@media(min-width:900px){.pgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.pgrid h3{font-size:22px;margin-bottom:12px}
+.hm{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;max-width:420px}
+.hm i{aspect-ratio:1;border-radius:5px;background:var(--zone);display:grid;place-items:center;font-size:11px;font-style:normal;color:var(--mut)}
+.hm i.l1{background:color-mix(in srgb,var(--co) 35%,var(--zone));color:var(--ink)}.hm i.l2{background:color-mix(in srgb,var(--co) 65%,var(--zone));color:#fff}.hm i.l3{background:var(--co);color:#fff}
+.hm i.td{outline:2px solid var(--hot)}
+.bar{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3em;gap:10px;align-items:center;margin-bottom:10px;font-size:15px}
+.bar .tr{height:14px;background:var(--zone);border-radius:7px;overflow:hidden}.bar .tr i{display:block;height:100%;background:var(--co2)}
+.bar b{text-align:right;font-family:var(--hd)}
+.weak{margin-top:16px;padding:14px 16px;background:color-mix(in srgb,var(--hot) 12%,var(--bg));border-left:4px solid var(--hot);border-radius:6px}
+.bk{margin-top:34px;padding:20px;border-radius:14px;background:var(--zone);max-width:760px}
+.bk textarea{margin-top:10px;font:13px/1.4 ui-monospace,Menlo,monospace;word-break:break-all}
+</style>
+<style>
+.dtop{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.dtop h2{font-size:clamp(28px,3.4vw,40px)}
+.dsum{display:flex;flex-wrap:wrap;gap:12px;align-items:stretch;margin:16px 0 8px;max-width:760px}
+.dst{background:var(--zone);border-radius:14px;padding:12px 16px;display:flex;flex-direction:column;justify-content:center;min-width:110px}
+.dst b{font:700 30px/1 var(--hd)}.dst b span{font-size:16px;color:var(--mut)}.dst>span{font-size:14px;color:var(--mut)}
+.dcont{flex:1 1 220px;min-height:64px;font:700 18px var(--hd);background:var(--co);color:#fff;border:0;border-radius:14px;box-shadow:0 5px 0 #0a2a9e}
+.dcont:active{transform:translateY(3px);box-shadow:0 2px 0 #0a2a9e}
+.dhow{max-width:70ch;margin:6px 0 10px}
+.path{list-style:none;margin:10px 0 0;padding:6px 0 10px;display:flex;flex-direction:column;gap:18px;max-width:560px}
+.pn{display:flex;align-items:center;gap:14px;margin-left:calc((var(--o) + 2) * 9%)}
+.node{flex:none;width:68px;height:68px;border-radius:50%;border:0;background:var(--co);color:#fff;font:700 26px var(--hd);cursor:pointer;box-shadow:0 6px 0 #0a2a9e;display:grid;place-items:center;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.node:active{transform:translateY(4px);box-shadow:0 2px 0 #0a2a9e}
+.pn.gold .node{background:#f5b301;color:#3a2a00;box-shadow:0 6px 0 #b07f00}
+.pn.lock .node{background:var(--zone);color:var(--mut);box-shadow:0 6px 0 var(--line);cursor:not-allowed}
+.pn.cur .node{animation:pulse 1.8s ease-out infinite}
+@keyframes pulse{0%{outline:0 solid rgba(18,64,224,.45)}70%{outline:14px solid rgba(18,64,224,0)}100%{outline:0 solid rgba(18,64,224,0)}}
+.pl{display:flex;flex-direction:column;gap:2px}.pl b{font:600 17px/1.2 var(--hd)}.pn.lock .pl b{color:var(--mut)}
+.stars3{display:inline-flex;gap:2px}.st{width:18px;height:18px;fill:var(--line)}.st.on{fill:#f5b301}
+.nbcard{display:flex;flex-direction:column;gap:2px;margin-top:22px;padding:16px 18px;border-radius:14px;background:var(--zone);color:var(--ink);text-decoration:none;max-width:560px}
+.nbcard b{font:600 18px var(--hd);color:var(--co2)}
+.drv{max-width:760px}
+.dqtop{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.xbtn{flex:none;width:44px;padding:0;font-size:20px}
+.segs{flex:1;display:flex;gap:4px}.segs i{flex:1;height:10px;border-radius:5px;background:var(--line)}
+.segs i.now{background:var(--co2);opacity:.45}.segs i.g{background:#3fb877}.segs i.r{background:var(--hot)}
+.dcard ul,.dcard ol{margin:0;padding-left:22px}.dcard li{margin-bottom:4px}
+.dmeta{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.dpts{font-size:15px;opacity:.95}.dpts b{font:700 20px var(--hd)}
+.dex{background:rgba(255,255,255,.12);border-radius:10px;padding:14px 16px}
+.dq{font:700 clamp(32px,6vw,56px)/1.05 var(--hd);overflow-wrap:anywhere}
+.estt{font:600 14px Inter,sans-serif;vertical-align:middle;background:rgba(255,255,255,.2);padding:2px 8px;border-radius:99px}
+.dfb{border-radius:12px;padding:12px 14px;background:rgba(255,255,255,.12)}
+.dfb.good{background:rgba(63,212,138,.25)}.dfb.badf{background:rgba(255,77,46,.22)}
+.dfb ol{margin-top:8px}
+.btn.big{min-height:56px;font:700 18px var(--hd);border-radius:12px}
+.dcard .btn.primary.big{background:#fff;color:#0b0d12;border:0;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.dendc{align-items:stretch;text-align:center}
+.bigstars{display:flex;justify-content:center;gap:10px;margin-top:4px}
+.bs .st{width:64px;height:64px;fill:rgba(255,255,255,.25)}.bs.on .st{fill:#f5b301}
+.bs.on{animation:starin .5s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes starin{0%{transform:scale(0) rotate(-40deg)}100%{transform:scale(1) rotate(0)}}
+.bs:nth-child(2) .st{width:80px;height:80px}
+.dmsg{font:700 22px/1.2 var(--hd);margin:4px 0}
+.endstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.endstats div{background:rgba(255,255,255,.12);border-radius:12px;padding:10px 6px}
+.endstats b{display:block;font:700 22px var(--hd)}.endstats span{font-size:13px;opacity:.85}
+.endbtns{justify-content:center}.endbtns .btn{flex:1 1 200px}
+.drv .rev li p{margin-top:4px}
+@media(max-width:720px){
+  .dcard{padding:16px;gap:12px}.dcard h2{font-size:26px}
+  .dq{font-size:36px}
+  .dcard input{font-size:28px;text-align:center}
+  .path{gap:16px}.node{width:62px;height:62px;font-size:24px}
+  .endstats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dsum .dst{flex:1 1 0}.dcont{flex-basis:100%}
+}
+</style>
+<section class="view" id="v-drills" hidden></section>
+
+<section class="view" id="v-progress" hidden>
+  <div class="tiles" id="p-tiles"></div>
+  <div class="pgrid">
+    <div><h3>Last 28 days</h3><div class="hm" id="p-hm"></div><p class="small">Darker squares mean more cases that day.</p></div>
+    <div><h3>Average score by category</h3><div id="p-cats"></div><div id="p-weak"></div></div>
+  </div>
+  <h3 style="font-size:22px;margin:30px 0 8px">Your cases</h3>
+  <div id="p-done"></div>
+  <h3 style="font-size:22px;margin:30px 0 8px">Every attempt</h3>
+  <div id="p-recent"></div>
+  <div class="bk">
+    <h3 style="font-size:22px">Back up or move your progress</h3>
+    <p class="small" style="margin:6px 0 12px">The Claude version saves to your Claude account. The home-screen version saves on your phone. To move progress between them, copy the code from one and paste it into the other. Nothing gets erased: the two sets of progress are combined.</p>
+    <div class="row" style="margin:0"><button class="btn primary" id="bk-copy">Copy my progress code</button></div>
+    <textarea id="bk-out" rows="3" readonly hidden aria-label="Your progress code"></textarea>
+    <label for="bk-in" style="display:block;font-weight:600;margin:16px 0 6px">Paste a progress code</label>
+    <textarea id="bk-in" rows="3" placeholder="Starts with SG1:"></textarea>
+    <div class="row" style="margin-top:10px"><button class="btn" id="bk-load">Load progress</button></div>
+    <p id="bk-msg" class="small" aria-live="polite"></p>
+  </div>
+</section>
+
+</main>
+
+<aside id="nb" aria-label="Number bank" aria-hidden="true">
+  <div class="nbh"><h3 style="font-size:24px">Number bank</h3><span id="nb-live"></span><button class="btn" id="nb-x">Close</button></div>
+  <input id="nb-q" autocomplete="off" placeholder="Search, e.g. households">
+  <p class="small" style="margin:8px 0 0">Your case timer keeps running while this is open.</p>
+  <div id="nb-list"></div>
+</aside>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+const P=[
+{id:"buses",t:"School buses in the US",q:"How many school buses are there in the United States?",cat:"Public sector",d:1,u:"buses",a:480e3,an:"The widely cited industry figure is about 480K (some sources say 440–480K), carrying ~25M students a day.",cl:["Fleet on the road today, or new buses sold each year?","Include private schools and special-needs vans?"],st:"Students who ride ÷ students per bus × (1 + spares)",steps:[["K–12 students","330M ÷ 80 yrs ≈ 4M per age × 13 grades","~50M"],["Share who ride a bus","About half (others walk, get driven, drive)","~25M"],["Students per bus","~40 per route × ~1.5 routes each morning (staggered start times)","~60"],["Buses running routes","25M ÷ 60","~420K"],["Add spares & special-needs","+10%","~460K"]],sc:"Supply side: ~100K schools × ~5 buses each ≈ 500K. Both approaches land close.",sw:"With a ~15-year life, ~460K buses means ~30K new buses a year, roughly a $4B market for bus makers at ~$125K each.",tr:"Dividing riders by seat capacity and forgetting that one bus runs several routes."},
+{id:"gas",t:"Gas stations in the US",q:"Estimate the number of gas stations in the US.",cat:"Supply-side",d:2,u:"stations",a:145e3,an:"Industry groups count roughly 145–150K retail fueling stations.",cl:["Retail stations open to the public only (not fleet depots)?","Count locations, not pumps?"],st:"Total gallons demanded ÷ gallons sold per station",steps:[["Cars on the road","~130M households × ~2 cars","~250M"],["Gas per car per week","12K miles ÷ 25 mpg ≈ 500 gal a year","~10 gal"],["Weekly demand","250M × 10 gal","~2.5B gal"],["Station throughput","8 pumps × ~25 fill-ups a day × 12 gal ≈ 2,400 gal/day","~17K gal/week"],["Stations","2.5B ÷ 17K","~150K"]],sc:"330M people ÷ 150K ≈ one station per ~2,200 people. A town of 10K with 4–5 stations feels right.",sw:"Station count is slowly shrinking as cars get more efficient and EVs grow, which matters to a client in convenience retail or EV charging.",tr:"Assuming pumps are busy all day. Real utilization is maybe 25%."},
+{id:"coffee",t:"Coffee cups per day",q:"How many cups of coffee do Americans drink per day?",cat:"Consumer",d:1,u:"cups per day",a:450e6,an:"Commonly cited figures range from ~400M to ~500M cups a day.",cl:["All coffee: home, office and cafés?","Cups of about 8 oz?"],st:"Adults × % who drink coffee daily × cups per drinker",steps:[["US adults","~78% of 330M","~260M"],["Daily coffee drinkers","~65%","~170M"],["Cups per drinker","~2.5–3","~2.7"],["Cups per day","170M × 2.7","~450M"]],sc:"450M ÷ 330M ≈ 1.4 cups per American per day, kids included. Plausible.",sw:"Next, split home vs. café: cafés serve a minority of cups but a big share of the dollars.",tr:"Applying the drinker % to the whole population, kids included."},
+{id:"carwash",t:"US car wash revenue",q:"What is the annual revenue of the car wash industry in the US?",cat:"Consumer",d:2,m:1,u:"$ per year",a:15e9,an:"Industry estimates vary, roughly $14–17B depending on what's counted.",cl:["Consumer washes (tunnel, in-bay, self-serve), excluding detailing and fleets?","Annual revenue, US only?"],st:"Vehicles × % using pro washes × washes per year × price",steps:[["Passenger vehicles","~130M households × ~2","~250M"],["Use a pro car wash","~60%","~150M"],["Washes per year","~8 each (members wash far more)","~1.2B washes"],["Average price","Mix of ~$8 self-serve and $15+ tunnel","~$12"],["Revenue","1.2B × $12","~$14B"]],sc:"Supply side: ~60K locations × ~$250K revenue each ≈ $15B.",sw:"Unlimited-wash memberships raise frequency, which is why private equity has been rolling up car wash chains.",tr:"Ignoring usage rate. Many people wash at home or rarely, and that moves the answer more than price does."},
+{id:"diapers",t:"Diapers used per year",q:"How many disposable diapers are used in the US each year?",cat:"Consumer",d:2,u:"diapers per year",a:20e9,an:"Often cited at roughly 20 billion disposable diapers a year.",cl:["Baby diapers only, or adult incontinence too?","Disposable only?"],st:"Kids in diapers × diapers per day × 365",steps:[["Births per year","~4M per age (actual ~3.6M)","~3.6M"],["Years in diapers","~2.5","~9M kids"],["Diapers per day","Newborns ~10, toddlers ~5 → blended","~6"],["Per year","9M × 6 × 365","~20B"]],sc:"~2,200 diapers per child a year × ~$0.25 ≈ $550, close to what parents report spending.",sw:"Births are falling, so growth has to come from premium pricing or adult products.",tr:"Using one flat usage rate. Newborns go through far more."},
+{id:"phones",t:"Smartphones sold per year",q:"How many smartphones are sold in the US each year?",cat:"Consumer",d:2,u:"phones per year",a:135e6,an:"US smartphone shipments typically run about 130–150M a year.",cl:["New phones sold to consumers and businesses?","Units, not revenue?"],st:"Smartphone owners ÷ replacement cycle (+ extras)",steps:[["Owners","~85% of 330M (teens included)","~280M"],["Replacement cycle","~2.5 years","~110M"],["Add business, lost and broken phones","+20%","~135M"]],sc:"That's about one new phone per 2.5 people a year, which matches a 2–3 year upgrade habit.",sw:"US demand is almost all replacement, so longer upgrade cycles hit units directly. Growth has to come from price.",tr:"Treating it as a first-time-buyer market."},
+{id:"dentists",t:"Dentists in the US",q:"How many dentists are there in the US?",cat:"Supply-side",d:1,u:"dentists",a:200e3,an:"Roughly 200K professionally active dentists (ADA).",cl:["Practicing dentists only, not hygienists?"],st:"Dental visits per year ÷ visits one dentist handles",steps:[["People who visit yearly","~65% of 330M","~215M"],["Visits each","~2","~430M visits"],["Patients per dentist per day","~10 (hygienists do many cleanings)","10"],["Visits per dentist per year","10 × ~230 days","~2,300"],["Dentists","430M ÷ 2,300","~190K"]],sc:"~1 dentist per 1,700 people. A town of 5K with 3 dentists sounds right.",sw:"Dentist count sizes markets for dental equipment, practice software and roll-ups (DSOs).",tr:"Assuming everyone goes twice a year. About a third of people skip."},
+{id:"tsa",t:"Airport screenings per day",q:"How many people pass through US airport security on an average day?",cat:"Public sector",d:2,u:"people per day",a:2.5e6,an:"TSA has been screening about 2.5M people on an average day recently; peak days top 3M.",cl:["Average day, not a holiday peak?","Count screenings, not unique people?"],st:"Flyers × round trips × 2 screenings ÷ 365",steps:[["People who fly in a year","~45% of 330M","~150M"],["Round trips each","~3 (frequent flyers skew it)","~450M"],["Screenings","2 per round trip (connections aren't re-screened)","~900M a year"],["Per day","900M ÷ 365","~2.5M"]],sc:"~25K passenger flights a day × ~100 passengers ≈ 2.5M.",sw:"Drives TSA staffing and the size of airport retail and dining.",tr:"Counting connecting flights as extra screenings."},
+{id:"weddings",t:"Weddings per year",q:"How many weddings happen in the US each year?",cat:"Consumer",d:1,u:"weddings per year",a:2e6,an:"The CDC counts roughly 2 million marriages a year.",cl:["All marriages, including courthouse weddings?"],st:"(People per age × % who ever marry ÷ 2) + remarriages",steps:[["People reaching marrying age","~4M per year of age","~4M"],["Share who ever marry","~70%","~2.8M people"],["First weddings","÷ 2 (two people per wedding)","~1.4M"],["Add remarriages","~30% of weddings","~2M"]],sc:"~2M ÷ 52 weeks ≈ 40K weddings a week, bunched on summer Saturdays. Plausible.",sw:"× ~$30K average spend ≈ a $60B wedding industry.",tr:"Forgetting to divide by 2."},
+{id:"trees",t:"Real Christmas trees sold",q:"How many real Christmas trees are sold in the US each year?",cat:"Consumer",d:1,u:"trees per year",a:25e6,an:"Industry surveys put real-tree sales around 20–30M a year.",cl:["Real (cut) trees only, not artificial?"],st:"Households × % with a tree × % choosing real",steps:[["US households","Population ÷ 2.5","~130M"],["Put up a tree","~75%","~100M"],["Choose a real tree","~25% (most use artificial)","~25M"]],sc:"Artificial check: ~75M artificial trees in use ÷ ~8-year life ≈ 9M artificial sold a year. Real plus artificial ≈ 34M purchases. Sounds right.",sw:"Artificial trees are a replacement market, like phones. Real trees are a true annual purchase.",tr:"Treating artificial trees as a yearly purchase."},
+{id:"dogs",t:"Pet dogs in the US",q:"How many pet dogs are there in the US?",cat:"Consumer",d:1,u:"dogs",a:88e6,an:"Industry surveys estimate roughly 85–90M pet dogs.",cl:["Pet dogs only, not shelter or working dogs?"],st:"Households × % with a dog × dogs per dog-owning household",steps:[["US households","Population ÷ 2.5","~130M"],["Own a dog","~45%","~58M"],["Dogs each","~1.5","~87M"]],sc:"~1 dog per 4 people. Feels right on any suburban street.",sw:"Multiply by spend per dog to size pet food, vet care or pet insurance.",tr:"Assuming one dog per household."},
+{id:"beds",t:"Hospital beds in the US",q:"How many hospital beds are there in the US?",cat:"Business",d:3,u:"beds",a:920e3,an:"The AHA counts roughly 900–920K staffed beds.",cl:["All hospitals, including psych and rehab?","Staffed beds?"],st:"Patient-days per year ÷ 365 ÷ occupancy",steps:[["Admissions per year","~1 per 10 people","~33M"],["Average stay","~5.5 days (long psych/rehab stays raise it)","~180M patient-days"],["Beds in use on an average day","180M ÷ 365","~500K"],["Occupancy","~60% (slack for surges)","~830K beds"]],sc:"~2.5–3 beds per 1,000 people, typical for a rich country.",sw:"Bed count sizes markets for beds, monitors, nurse staffing and hospital software.",tr:"Forgetting occupancy. Hospitals don't run 100% full."},
+{id:"elevators",t:"Elevators in New York City",q:"How many elevators are there in New York City?",cat:"Wildcard",d:3,u:"elevators",a:80e3,an:"NYC's buildings department oversees roughly 70–85K elevators, depending on what's counted.",cl:["Passenger and freight?","All five boroughs?"],st:"Residential elevators + commercial elevators",steps:[["NYC households","8.5M ÷ ~2.5","~3.4M"],["In elevator buildings","~50%","~1.7M apartments"],["Residential elevators","~1 per 50 apartments","~34K"],["Commercial","~600M sq ft of office, hotel, hospital ÷ ~20K sq ft per elevator","~30K"],["Add freight, retail, schools","+20%","~75K"]],sc:"~1 elevator per ~110 New Yorkers. Manhattan towers have dozens each, outer-borough houses none.",sw:"Every elevator needs inspections and maintenance contracts, a recurring service market.",tr:"Only counting apartments and skipping commercial buildings."},
+{id:"gasoline",t:"Gasoline used per day",q:"How many gallons of gasoline does the US use per day?",cat:"Business",d:2,u:"gallons per day",a:370e6,an:"EIA data: about 8.8–9M barrels a day ≈ 370M gallons.",cl:["Motor gasoline only, not diesel or jet fuel?"],st:"Vehicles × miles per year ÷ mpg ÷ 365",steps:[["Light vehicles","~130M households × ~2","~250M"],["Miles per year","~12K each","~3T miles"],["÷ fuel economy","~25 mpg","~120B gallons a year"],["Per day","÷ 365","~330M"]],sc:"Matches ~10 gallons per car per week from the gas station case.",sw:"A 1 mpg fleet-wide improvement cuts demand about 4%, which is why fuel economy rules matter to refiners.",tr:"Mixing up barrels and gallons (42 gallons per barrel)."},
+{id:"teachers",t:"K–12 teachers in the US",q:"How many K–12 teachers are there in the US?",cat:"Public sector",d:1,u:"teachers",a:3.7e6,an:"About 3.2M public plus ~0.5M private school teachers (NCES).",cl:["Public and private?","Classroom teachers only?"],st:"Students ÷ student-to-teacher ratio",steps:[["K–12 students","~4M per age × 13 grades, plus private","~55M"],["Students per teacher","~15 (not class size)","15"],["Teachers","55M ÷ 15","~3.7M"]],sc:"A 500-student school with ~33 teachers seems right.",sw:"Sizes per-seat markets like classroom software or teacher training.",tr:"Using class size (~22–25). Specialists, special ed and electives mean more teachers than classrooms."},
+{id:"mcd",t:"McDonald's in the US",q:"How many McDonald's restaurants are there in the US?",cat:"Supply-side",d:2,u:"restaurants",a:13.5e3,an:"McDonald's has about 13,500 US restaurants.",cl:["Company-owned plus franchised?","US only?"],st:"Daily customers ÷ customers per restaurant",steps:[["Americans eating McDonald's on a given day","~7% of 330M","~23M"],["Orders per restaurant per day","~18 hours open × ~60 an hour on average","~1,100"],["Customers per order","~1.6","~1,800 a day"],["Restaurants","23M ÷ 1,800","~13K"]],sc:"~1 McDonald's per 25K people. A city of 100K with ~4 sounds right.",sw:"The US is saturated, so growth comes from same-store sales and pricing, not new stores.",tr:"Making up store capacity instead of grounding it in hours and throughput."},
+{id:"movies",t:"Movie tickets per year",q:"How many movie theater tickets are sold in the US each year?",cat:"Consumer",d:2,u:"tickets per year",a:800e6,an:"Recent years have been roughly 750–850M tickets, down from ~1.2B before 2020.",cl:["US theaters only, all ages?"],st:"People × % who go × trips per moviegoer",steps:[["US population","","~330M"],["Go at least once a year","~60%","~200M"],["Trips per moviegoer","~4 (a few super-fans go 20+ times)","~800M"]],sc:"800M × ~$11 ticket ≈ $9B, close to recent US box office totals.",sw:"Concessions earn theaters more profit than tickets, so attendance matters beyond ticket revenue.",tr:"Using one average frequency without thinking about heavy vs. light moviegoers."},
+{id:"cars",t:"New cars sold per year",q:"How many new cars are sold in the US each year?",cat:"Consumer",d:1,u:"vehicles per year",a:16e6,an:"About 16M new light vehicles a year (2024: ~15.9M).",cl:["New only, not used?","Cars plus SUVs and pickups?"],st:"Vehicles on the road ÷ average lifespan",steps:[["Vehicles on the road","~130M households × ~2.2","~285M"],["Average lifespan","~17 years",""],["New sales","285M ÷ 17","~16.5M"]],sc:"About 1 new vehicle per 8 households a year. Plausible.",sw:"Demand is mostly replacement, so sales swing with interest rates and the economy.",tr:"Using the average age of cars on the road (~12.5 years) as the lifespan."},
+{id:"ev",t:"Electric vehicles sold per year",q:"How many fully electric vehicles are sold in the US each year?",cat:"Consumer",d:2,u:"EVs per year",a:1.3e6,an:"Roughly 1.3M battery-electric vehicles were sold in 2024, about 8% of new sales.",cl:["Battery-electric only, not hybrids?","Most recent full year?"],st:"New vehicle sales × EV share",steps:[["New vehicles sold","285M on the road ÷ ~17-year life","~16M"],["EV share of new sales","~8%","~1.3M"]],sc:"A few years of sales ≈ ~5M EVs on the road, ~2% of all vehicles. Matches how rare they still are outside the coasts.",sw:"Sizes demand for home chargers and public charging.",tr:"Counting hybrids as EVs."},
+{id:"hotels",t:"Hotel rooms in the US",q:"How many hotel rooms are there in the US?",cat:"Business",d:3,u:"rooms",a:5.6e6,an:"Industry data counts about 5.6M hotel rooms.",cl:["Hotels and motels, not short-term rentals?"],st:"Room-nights sold per year ÷ 365 ÷ occupancy",steps:[["Leisure room-nights","~130M households × ~5 nights","~650M"],["Business room-nights","~40M business travelers × ~10 nights","~400M"],["International visitors","","~200M → ~1.25B total"],["Rooms needed","1.25B ÷ 365 ÷ ~65% occupancy","~5.3M"]],sc:"~1 room per 60 people. A city of 600K with ~10K hotel rooms sounds right.",sw:"Sizes markets like hotel linens, booking software or housekeeping labor.",tr:"Counting travelers instead of rooms. Couples and families share."},
+{id:"golf",t:"Golf balls in a 747",q:"How many golf balls fit inside a Boeing 747?",cat:"Wildcard",d:3,u:"golf balls",a:14e6,an:"No official count. Careful estimates usually land around 10–20M.",cl:["Empty plane, seats removed?","Main cabin only, or cargo hold too?"],st:"Usable cabin volume × packing efficiency ÷ ball volume",steps:[["Cabin volume","~70m long × 6m wide × 2.5m high","~1,000 m³"],["Usable after galleys and walls","~85%","~850 m³"],["Packing efficiency","Spheres fill ~65% of space","~550 m³ of ball"],["Golf ball volume","4.3cm diameter → ~40 cm³","0.00004 m³"],["Balls","550 ÷ 0.00004","~14M"]],sc:"Shortcut: treat each ball as a 4.3cm cube → ~12,500 per m³ (gaps already counted) × 850 m³ ≈ 11M. Similar.",sw:"These puzzles test whether you stay calm and structured, not trivia.",tr:"Forgetting that spheres leave gaps."},
+{id:"college",t:"College students in the US",q:"How many students are enrolled in US colleges and universities?",cat:"Public sector",d:1,u:"students",a:19e6,an:"Roughly 19M students are enrolled in US colleges and universities.",cl:["Undergrad and grad?","Community colleges and part-time?"],st:"Traditional-age students + older students",steps:[["People aged 18–24","~4M × 7 ages","~28M"],["Share enrolled","~40%","~11M"],["Older, part-time and grad students","~6M","~17M"]],sc:"~5% of Americans in college at any time. Plausible.",sw:"Sizes markets like textbooks, student housing or student loans.",tr:"Forgetting community colleges, grad schools and older students."},
+{id:"gym",t:"Gym members in the US",q:"How many Americans have a gym membership?",cat:"Consumer",d:1,u:"members",a:77e6,an:"The industry association counts ~75–77M US health club members recently.",cl:["Paid memberships at gyms and studios, not home equipment?"],st:"Adults × % with a membership (+ teens)",steps:[["Adults","~78% of 330M","~260M"],["Have a gym membership","~25%","~65M"],["Add teens and multi-gym members","+10%","~72M"]],sc:"About 1 in 4 adults. Think of your friends; about right.",sw:"× ~$50 a month ≈ $45B a year in dues. Membership isn't usage, which is how budget gyms make money.",tr:"Mixing up members with regular attendees."}
+];
+const PM=Object.fromEntries(P.map(p=>[p.id,p]));
+/* mn: main approach name · h1: first hint · k: helpful numbers · alt: second way to solve */
+const X={
+buses:{mn:"Start from riders",h1:"Start from the riders, not the buses. Who rides a school bus, and how many kids can one bus handle in a morning?",k:["age","k12"],alt:{n:"Start from schools",st:"Schools × buses per school",s:[["Schools","~50M students ÷ ~500 per school","~100K"],["Buses per school","Rural schools need many, city schools few","~5"],["Buses","100K × 5","~500K"]],w:"Easier if you can picture your own school's bus lot."}},
+gas:{mn:"Start from gallons needed",h1:"Start from how much gas everyone needs in a week, then ask how much one station can sell.",k:["hh","veh","miles","mpg"],alt:{n:"Start from a town you know",st:"Population ÷ people per station",s:[["People per station","A town of 10K has maybe 4–5 stations","~2,200"],["Stations","330M ÷ 2,200","~150K"]],w:"A fast gut-check method. Good when you can picture a familiar town, but harder to defend line by line."}},
+coffee:{mn:"Start from drinkers",h1:"Start from adults, not everyone. Then: who drinks coffee, and how many cups?",k:["usPop","adults"],alt:{n:"Split by age group",st:"Sum over age groups of (people × % drinkers × cups)",s:[["Ages 18–34","~75M × 50% drink × ~2 cups","~75M cups"],["Ages 35–64","~125M × 70% × ~3 cups","~260M"],["Ages 65+","~60M × 75% × ~2.5 cups","~110M"],["Total","","~445M"]],w:"Segmenting shows you understand who the customer is, and interviewers like it."}},
+carwash:{mn:"Start from cars",h1:"Start from cars. How many get professionally washed, how often, and at what price?",k:["veh","hh"],alt:{n:"Start from car wash locations",st:"Locations × cars per day × days × price",s:[["Locations","~1 per 5,000 people (a town of 50K has ~10)","~65K"],["Cars per location per day","Busy tunnels do 300+, self-serve far fewer","~60"],["Washes per year","65K × 60 × ~350 days","~1.4B"],["Revenue","× ~$11","~$15B"]],w:"Use this when you can picture the business itself."}},
+diapers:{mn:"Start from babies",h1:"Start from babies. How many kids are in diapers at any one time?",k:["births","age"],alt:{n:"Start from what parents spend",st:"Kids in diapers × spend per kid ÷ price per diaper",s:[["Kids in diapers","~3.6M births × 2.5 years","~9M"],["Spend per kid","~$70 a month","~$840 a year → ~$7.5B total"],["Price per diaper","~$0.30","~25B diapers"]],w:"Useful if you know roughly what a box of diapers costs."}},
+phones:{mn:"Start from owners",h1:"Almost everyone already owns one. So ask: how often do people replace it?",k:["usPop","phone"],alt:{n:"Start from households",st:"Households × phones per household × share replaced each year",s:[["Households","","~130M"],["Smartphones per household","~2.2","~285M phones in use"],["Replaced each year","~40% (every ~2.5 years) + ~5% lost or broken","~130M"]],w:"Thinking per household can feel more concrete: count the phones in your own home."}},
+dentists:{mn:"Start from visits",h1:"Start from demand (dental visits a year), then ask how many visits one dentist can handle.",k:["usPop","wd"],alt:{n:"Start from a dentist's patient list",st:"People with a dentist ÷ patients per dentist",s:[["People with a regular dentist","~65% of 330M","~215M"],["Regular patients per dentist","~10 visits a day, each patient twice a year","~1,200"],["Dentists","215M ÷ 1,200","~180K"]],w:"Patient-list size is how dental practices actually think about capacity."}},
+tsa:{mn:"Start from flyers",h1:"Start from people who fly in a year and how many trips they take.",k:["usPop"],alt:{n:"Start from flights",st:"Flights × passengers per flight × share not connecting",s:[["Passenger flights a day","","~25K"],["Passengers per flight","Big jets ~180, regional jets ~60 → average","~100 → ~2.5M boardings"],["Remove connections","~25% are connecting and not re-screened","~1.9M"]],w:"Supply-side view. It lands a little low, which is a good reminder to cross-check with a second method."}},
+weddings:{mn:"Start from people",h1:"Start from how many people reach marrying age each year.",k:["age"],alt:{n:"Stock ÷ lifetime",st:"Married couples ÷ how long a marriage lasts",s:[["Married couples","About half of 260M adults are married","~65M"],["How long a marriage lasts","Until divorce or death, on average","~30 years"],["New marriages a year","65M ÷ 30","~2M"]],w:"Stock ÷ lifetime = yearly flow. The same trick works for cars, phones and buses."}},
+trees:{mn:"Start from households",h1:"Start from households. Which ones put up a tree, and how many of those buy a real one?",k:["hh"],alt:{n:"Start from tree lots",st:"Tree sellers × trees sold per seller",s:[["Tree lots and farms","A town of 20K has ~3 → 1 per ~7K people","~50K"],["Trees per seller","Over a ~4-week season","~500"],["Trees","50K × 500","~25M"]],w:"Picture the lot down the street and how fast its trees disappear."}},
+dogs:{mn:"Start from households",h1:"Start from households, not people. How many have a dog, and how many dogs each?",k:["hh","dog"],alt:{n:"Start from people",st:"Population ÷ people per dog",s:[["People per dog","Think of 10 friends' families: about 1 dog per 4 people","~4"],["Dogs","330M ÷ 4","~83M"]],w:"Quick and intuitive. Fine for a gut-check, less detailed for an interview."}},
+beds:{mn:"Start from hospital stays",h1:"Think of beds like hotel rooms: count the nights of bed use in a year, then work back to beds.",k:["usPop","births","o65"],alt:{n:"Start from hospitals",st:"Hospitals × beds per hospital",s:[["Hospitals","~1 per 50K people (a city of 100K usually has 2)","~6,500"],["Beds per hospital","Small rural ~25, big city 500+ → average","~140"],["Beds","6,500 × 140","~910K"]],w:"Easier if you picture hospitals you know rather than patients."}},
+elevators:{mn:"Split homes vs. offices",h1:"Split it in two: apartment buildings vs. office and other commercial buildings.",k:["nyc","hhs"],alt:{n:"Start from buildings",st:"NYC buildings × share with elevators × elevators each",s:[["Buildings in NYC","Mostly row houses and small walk-ups","~1M"],["Tall enough to need an elevator","~6+ floors","~4% → ~40K"],["Elevators per building","Small buildings 1, towers 30+ → average","~2"],["Elevators","40K × 2","~80K"]],w:"One clean chain instead of adding two pieces."}},
+gasoline:{mn:"Start from miles driven",h1:"Start from cars and how far they drive.",k:["veh","miles","mpg","bbl"],alt:{n:"Start from what people spend",st:"Household gas spending ÷ price per gallon (+ commercial use)",s:[["Gas spending per household","~$200 a month","~$2,400 a year"],["All households","× 130M","~$310B"],["Gallons","÷ ~$3.20 a gallon","~100B a year → ~270M a day"],["Add business use","Delivery vans, contractors, fleets: +25%","~340M a day"]],w:"Great if you know what your family spends on gas."}},
+teachers:{mn:"Start from students",h1:"Start from students, then think about how many students one teacher covers. Careful: that's not class size.",k:["k12","age"],alt:{n:"Start from schools",st:"Schools × teachers per school",s:[["Schools","~55M students ÷ ~500 per school","~110K"],["Teachers per school","Count your old school's staff","~33"],["Teachers","110K × 33","~3.6M"]],w:"Easier if you can remember how many teachers your own school had."}},
+mcd:{mn:"Start from customers",h1:"Start from how many Americans eat there on a given day, then how many one restaurant can serve.",k:["usPop"],alt:{n:"Start from towns",st:"Population ÷ people per restaurant",s:[["People per McDonald's","Most towns of ~25K have one; cities have many","~25K"],["Restaurants","330M ÷ 25K","~13K"]],w:"A fast density check you can do in 20 seconds."}},
+movies:{mn:"Start from moviegoers",h1:"Start from people: who goes to the movies, and how often?",k:["usPop"],alt:{n:"Start from screens",st:"Screens × showings per day × tickets per showing × 365",s:[["Screens","~1 per 8,000 people","~40K"],["Showings per screen per day","","~5 → 200K a day"],["Tickets per showing","Most shows are mostly empty","~11 → ~2.2M a day"],["Per year","× 365","~800M"]],w:"Supply side: picture a weeknight showing that's mostly empty seats."}},
+cars:{mn:"Start from cars on the road",h1:"Cars on the road get replaced eventually. How long does one last?",k:["veh","hh"],alt:{n:"Start from households",st:"Households × share buying new each year",s:[["Households","","~130M"],["Buy a new car this year","Most families buy new every ~8 years, or buy used","~1 in 8"],["New cars","130M ÷ 8","~16M"]],w:"Think about how often your own family buys a new car."}},
+ev:{mn:"Start from new car sales",h1:"Start from total new car sales, then estimate the share that's fully electric.",k:["veh"],alt:{n:"Start from EVs on the road",st:"EVs on the road ÷ years they've been selling in volume",s:[["EVs on the road","~2% of 285M vehicles","~5M"],["Most bought in the last","","~4 years"],["Sold per year","5M ÷ 4","~1.3M"]],w:"Good if you can guess how common EVs are on the roads you drive."}},
+hotels:{mn:"Start from room-nights",h1:"Start from demand: how many room-nights do travelers need in a year? Then adjust because hotels aren't always full.",k:["hh"],alt:{n:"Start from a city you know",st:"Population × hotel rooms per person",s:[["Rooms per 1,000 people","A city of 600K has ~10K rooms","~17"],["Rooms","330M ÷ 1,000 × 17","~5.6M"]],w:"Quick, but the ratio is hard to defend unless you know a city well."}},
+golf:{mn:"Volume ÷ ball size",h1:"It's a volume problem: how big is the cabin, and how big is a golf ball?",k:[],alt:{n:"Cube shortcut",st:"Cabin volume × balls per cubic meter",s:[["One ball in a box","Treat each ball as a 4.3cm cube (≈ 80 cm³)","~12,500 per m³"],["Cabin as a box","70m × 6m × 2.5m","~1,000 m³"],["Less galleys and walls","−15%","~850 m³"],["Balls","850 × 12,500","~11M"]],w:"Skips the packing-efficiency step; the cube already includes the gaps."}},
+college:{mn:"Start from age groups",h1:"Start with traditional-age students (18–24), then add everyone else.",k:["age","adults"],alt:{n:"Start from campuses",st:"Colleges × average enrollment",s:[["Colleges","Including community colleges","~4,000"],["Average enrollment","Big state schools 40K+, small colleges ~2K","~5K"],["Students","4,000 × 5K","~20M"]],w:"Easier if you think in schools rather than people."}},
+gym:{mn:"Start from adults",h1:"Start from adults. What share have a gym membership?",k:["adults"],alt:{n:"Start from gyms",st:"Gyms × members per gym",s:[["Gyms and fitness studios","~1 per 6,000 people (a town of 30K has ~5)","~55K"],["Members per location","Big-box ~5K, boutique studios ~300 → average","~1,300"],["Members","55K × 1,300","~72M"]],w:"Supply side: picture the gyms near you."}}
+};
+P.forEach(p=>Object.assign(p,X[p.id]));
+const CATS=["Consumer","Business","Supply-side","Public sector","Wildcard"];
+
+const N=[
+["usPop","People","US population",340e6,"≈ 340M","Round to 300M or 350M for easy math."],
+["hh","People","US households",130e6,"≈ 130M","Population ÷ ~2.5 people per household."],
+["hhs","People","People per US household",2.5,"≈ 2.5",""],
+["age","People","Americans per year of age",4e6,"≈ 4M","330M ÷ ~80-year life. Used in almost every case."],
+["births","People","US births per year",3.6e6,"≈ 3.6M",""],
+["adults","People","US adults (18+)",260e6,"≈ 260M","About 78% of the population."],
+["k12","People","US K–12 students",55e6,"≈ 55M","~50M public + ~5M private."],
+["college","People","US college students",19e6,"≈ 19M",""],
+["o65","People","Share of Americans 65+ (%)",18,"≈ 18%",""],
+["life","People","US life expectancy (years)",79,"≈ 79",""],
+["world","World","World population",8.2e9,"≈ 8.2B",""],
+["china","World","China population",1.4e9,"≈ 1.4B",""],
+["india","World","India population",1.45e9,"≈ 1.45B","Now the most populous country."],
+["eu","World","EU population",450e6,"≈ 450M",""],
+["nyc","World","New York City population",8.5e6,"≈ 8.5M",""],
+["chi","World","Chicago population (city)",2.7e6,"≈ 2.7M","Metro area ≈ 9.5M."],
+["la","World","Los Angeles population (city)",3.9e6,"≈ 3.9M",""],
+["gdp","Money","US GDP",30e12,"≈ $30T",""],
+["wgdp","Money","World GDP",110e12,"≈ $110T",""],
+["inc","Money","US median household income",80e3,"≈ $80K",""],
+["veh","Everyday","Registered US vehicles",285e6,"≈ 285M","About 2 per household."],
+["miles","Everyday","Miles driven per car per year",12e3,"≈ 12K",""],
+["mpg","Everyday","Average fuel economy (mpg)",25,"≈ 25",""],
+["phone","Everyday","US adults with a smartphone (%)",90,"≈ 90%",""],
+["dog","Everyday","US households with a dog (%)",45,"≈ 45%",""],
+["wd","Conversions","Working days per year",250,"≈ 250","52 weeks × 5 minus holidays and vacation."],
+["wh","Conversions","Full-time work hours per year",2000,"≈ 2,000","Handy: $50K salary ≈ $25 an hour."],
+["hy","Conversions","Hours in a year",8760,"8,760","Round to ~9K."],
+["sd","Conversions","Seconds in a day",86400,"86,400","Round to ~100K."],
+["bbl","Conversions","Gallons in a barrel of oil",42,"42",""]
+].map(([id,g,l,v,s,tip])=>({id,g,l,v,s,tip}));
+const NM=Object.fromEntries(N.map(n=>[n.id,n]));
+
+const CK=["Asked clarifying questions","Laid out a structure before doing math","Stated each assumption with a reason","Sanity-checked from another angle","Said what the number means (so what)"];
+const LV=[["Analyst",0],["Senior analyst",300],["Associate",800],["Consultant",1600],["Engagement manager",3000],["Principal",5000],["Partner",8000]];
+
+const pad=n=>String(n).padStart(2,"0");
+const key=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const today=()=>key(new Date());
+const addDays=(k,n)=>{const[y,m,d]=k.split("-").map(Number);return key(new Date(y,m-1,d+n))};
+const R=n=>Math.floor(Math.random()*n);
+
+function fmt(n,money){
+  if(n==null||!isFinite(n))return"—";
+  const a=Math.abs(n),p=v=>String(+v.toPrecision(3));let s;
+  if(a>=1e12)s=p(n/1e12)+"T";else if(a>=1e9)s=p(n/1e9)+"B";else if(a>=1e6)s=p(n/1e6)+"M";else if(a>=1e4)s=p(n/1e3)+"K";else s=(+n.toPrecision(4)).toLocaleString();
+  return(money?"$":"")+s;
+}
+function parse(t){
+  const s=String(t||"").toLowerCase().replace(/[$,\s~≈]/g,"").replace(/%$/,"");
+  const m=s.match(/^(\d*\.?\d+(?:e[+-]?\d+)?)(k|thousand|m|mm|mil|mn|million|b|bn|billion|t|tn|trillion)?$/);
+  if(!m)return NaN;
+  const x={k:1e3,thousand:1e3,m:1e6,mm:1e6,mil:1e6,mn:1e6,million:1e6,b:1e9,bn:1e9,billion:1e9,t:1e12,tn:1e12,trillion:1e12};
+  return parseFloat(m[1])*(m[2]?x[m[2]]:1);
+}
+function grade(est,ans){
+  const r=Math.abs(Math.log10(est/ans));
+  let sc=Math.round(100*Math.max(0,1-r));if(r<0.05)sc=100;
+  const v=r<0.1?"Bullseye":r<0.18?"Interview-ready":r<0.3?"Solid":r<0.48?"In the ballpark":r<0.7?"Check your assumptions":"Way off: compare the steps";
+  return{r,sc,v,x:est/ans};
+}
+
+/* ---------- state & storage ---------- */
+let S={att:{},cards:{},sx:0,sb:0,days:{},dr:{}};
+const LS="sizing-gym-v1";
+function merge(a,b){
+  const o={att:{...a.att},cards:{...a.cards},sx:Math.max(a.sx||0,b.sx||0),sb:Math.max(a.sb||0,b.sb||0),days:{...a.days},dr:{...(a.dr||{})}};
+  for(const[k,v]of Object.entries(b.dr||{})){const d=o.dr[k]||{},bt=[d.bt,v.bt].filter(x=>x>0);const bv=v.bc!=null&&(d.bc==null||v.bc>d.bc||(v.bc===d.bc&&v.bsec<d.bsec));o.dr[k]={bp:Math.max(d.bp||0,v.bp||0),c:Math.max(d.c||0,v.c||0),s:Math.max(d.s||0,v.s||0),bt:bt.length?Math.min(...bt):0,bc:bv?v.bc:d.bc,bsec:bv?v.bsec:d.bsec}}
+  for(const[k,v]of Object.entries(b.att||{}))if(v&&PM[v.p]&&(!o.att[k]||(v.u||0)>(o.att[k].u||0)))o.att[k]=v;
+  for(const[k,v]of Object.entries(b.cards||{})){const c=o.cards[k];if(v&&(!c||((v.c||0)+(v.w||0))>((c.c||0)+(c.w||0))))o.cards[k]=v}
+  for(const[k,v]of Object.entries(b.days||{})){const d=o.days[k]||{};o.days[k]={s:Math.max(d.s||0,v.s||0),c:Math.max(d.c||0,v.c||0)}}
+  return o;
+}
+try{const l=JSON.parse(localStorage.getItem(LS));if(l)S=merge(S,l)}catch(e){}
+const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+
+let db=null,base=null,dbOK=false;const chains={};
+function put(path,obj){if(!db)return;chains[path]=(chains[path]||Promise.resolve()).then(()=>db.doc(path).set(obj)).catch(()=>{})}
+function profile(){return{k:"p",cards:S.cards,sx:S.sx,sb:S.sb,days:S.days,dr:S.dr||{}}}
+function persist(attId){
+  saveLocal();renderHeader();
+  if(!dbOK)return;
+  if(attId)put(base+"/"+attId,{k:"a",...S.att[attId]});else put(base+"/profile",profile());
+}
+const timeout=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error("timeout")),ms))]);
+async function initDB(){
+  try{
+    const c=window.claude;if(!c||!c.use)return;
+    const[d,u]=await Promise.all([c.use("db"),c.use("user")]);
+    if(!d||!u)return;
+    const id=await u.id();if(!id)return;
+    db=d;base="data/users/"+id;
+    const snap=await timeout(db.collection(base).get(),10000);
+    const remote={att:{},cards:{},sx:0,sb:0,days:{},dr:{}};
+    let rDraft=null;
+    for(const ds of snap.docs){const v=ds.data();if(!v)continue;if(v.k==="d"){rDraft=v.cur||null;continue}if(v.k==="a"&&v.id)remote.att[v.id]=v;else if(v.k==="p"){remote.cards=v.cards||{};remote.sx=v.sx||0;remote.sb=v.sb||0;remote.days=v.days||{};remote.dr=v.dr||{}}}
+    const before=JSON.stringify(S);
+    S=merge(remote,S);saveLocal();
+    if(snap.metadata&&snap.metadata.fromCache){setTimeout(initDB,20000);renderAll();return}
+    dbOK=true;
+    for(const[k,a]of Object.entries(S.att)){const r=remote.att[k];if(!r||(a.u||0)>(r.u||0))put(base+"/"+k,{k:"a",...a})}
+    if(JSON.stringify(profile())!==JSON.stringify({k:"p",cards:remote.cards,sx:remote.sx,sb:remote.sb,days:remote.days,dr:remote.dr}))put(base+"/profile",profile());
+    $("#sync").textContent="Progress saved to your account";
+    let draftChanged=false;
+    const L=live();
+    if(L&&L.att==null&&(!rDraft||(L.u||0)>=(rDraft.u||0)))saveDraft(true);
+    else if(!L&&rDraft&&restoreDraft(rDraft))draftChanged=true;
+    else if(L&&rDraft&&(rDraft.u||0)>(L.u||0)&&location.hash!=="#case"&&restoreDraft(rDraft))draftChanged=true;
+    if(JSON.stringify(S)!==before||draftChanged)renderAll();
+  }catch(e){}
+}
+
+/* ---------- derived ---------- */
+const atts=()=>Object.values(S.att).filter(a=>PM[a.p]);
+const hpen=a=>a.hn!=null?5*a.hn:(a.h?10:0);
+const axp=a=>Math.max(0,(a.sc||0)+10*(a.ck||[]).filter(Boolean).length+(a.dl?20:0)-hpen(a));
+const hints=p=>[["Where to start",p.h1],["Structure",p.st],["Numbers you'll need",p.k&&p.k.length?p.k.map(id=>NM[id].l+": "+NM[id].s).join(" · "):"None from the number bank. Estimate the sizes yourself."],["Watch out for",p.tr]];
+function hintHTML(p,n,final){
+  const H=hints(p);
+  return H.slice(0,n).map(([t,x])=>`<div class="hintbox"><b>${esc(t)}:</b> ${esc(x)}</div>`).join("")+(!final&&n<H.length?`<button class="btn" id="c-hbtn" style="margin-top:12px">${n?"Next hint":"Need a hint?"} (${n+1} of ${H.length}, −5 XP)</button>`:"");
+}
+function totalXP(){let x=S.sx||0;for(const a of atts())x+=axp(a);for(const c of Object.values(S.cards))x+=5*(c.c||0);for(const d of Object.values(S.dr||{}))x+=2*(d.c||0);return x}
+function level(x){let i=0;while(i<LV.length-1&&x>=LV[i+1][1])i++;return{name:LV[i][0],lo:LV[i][1],hi:LV[i+1]?LV[i+1][1]:null,next:LV[i+1]?LV[i+1][0]:null}}
+function caseDays(){const s=new Set();for(const a of atts())s.add(a.d);return s}
+function streak(){const s=caseDays();let k=today();if(!s.has(k))k=addDays(k,-1);let n=0;while(s.has(k)){n++;k=addDays(k,-1)}return n}
+function bestStreak(){let b=0,c=0,prev=null;for(const d of[...caseDays()].sort()){c=prev&&addDays(prev,1)===d?c+1:1;b=Math.max(b,c);prev=d}return b}
+const best=id=>{let b=null;for(const a of atts())if(a.p===id)b=Math.max(b??0,a.sc);return b};
+const mastered=()=>N.filter(n=>(S.cards[n.id]?.st||0)>=2).length;
+const dayRec=()=>(S.days[today()]||{s:0,c:0});
+function dailyId(){
+  const[y,m,d]=today().split("-").map(Number);const dn=Math.floor(Date.UTC(y,m-1,d)/864e5);
+  let s=42;const rng=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296};
+  const perm=P.map((_,i)=>i);for(let i=perm.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[perm[i],perm[j]]=[perm[j],perm[i]]}
+  return P[perm[dn%P.length]].id;
+}
+const stars=d=>"★".repeat(d)+"☆".repeat(3-d);
+
+/* ---------- header ---------- */
+function renderHeader(){
+  const x=totalXP(),L=level(x);
+  $("#h-streak").textContent=streak();
+  $("#h-solved").textContent=new Set(atts().map(a=>a.p)).size;
+  $("#h-level").textContent=L.name;
+  $("#h-xp").textContent=x.toLocaleString()+" XP";$("#h-next").textContent=L.next?" · "+(L.hi-x).toLocaleString()+" to "+L.next:"";
+  $("#h-bar").style.width=(L.hi?Math.min(100,100*(x-L.lo)/(L.hi-L.lo)):100)+"%";
+}
+
+/* ---------- today ---------- */
+function renderToday(){
+  const L=live();
+  $("#t-resume").innerHTML=L?`<div class="resume-b"><span><b>Case in progress:</b> ${esc(PM[L.id].t)}. Your notes and timer were saved.</span><button class="btn primary" id="t-res">Resume</button></div>`:"";
+  if(L)$("#t-res").onclick=()=>{resumeCase();if(location.hash==="#case")route();else location.hash="case"};
+  const p=PM[dailyId()],t=today();
+  const done=atts().filter(a=>a.p===p.id&&a.d===t).sort((a,b)=>b.sc-a.sc)[0];
+  $("#t-case").innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap"><span class="tag">Today's case</span><span class="tag">${esc(p.cat)}</span><span class="tag">${stars(p.d)}</span></div>
+  <h2>${esc(p.q)}</h2>
+  ${done?`<div class="done"><b>Done today: ${done.sc} accuracy points.</b> Your answer ${esc(fmt(done.est,p.m))} vs benchmark ${esc(fmt(p.a,p.m))}.</div>
+   <div class="row" style="margin:0"><button class="btn" id="t-bonus">Bonus case</button><button class="btn" id="t-go" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.5)">Redo today's case</button></div>`
+  :`<p class="meta">Daily case: +20 bonus XP. Aim to finish in 5 minutes.</p><button class="btn" id="t-go">Start the clock</button>`}`;
+  $("#t-go").onclick=()=>openCase(p.id,!done);
+  if($("#t-bonus"))$("#t-bonus").onclick=()=>openCase(pickNew(p.id),false);
+  const r=dayRec(),c=Math.min(5,r.c||0);
+  const g=[[!!done,"Today's case","#today",done?"Done":""],[(r.s||0)>0,"One math sprint","#sprint",(r.s||0)>0?"Done":"Go"],[c>=5,"Five number cards ("+c+"/5)","#numbers",c>=5?"Done":"Go"]];
+  $("#t-goals").innerHTML=g.map(([ok,l,h,a])=>`<div class="goal"><span class="dot ${ok?"on":""}">${ok?"✓":""}</span><span>${l}</span>${ok||!a?"":`<a href="${h}">${a}</a>`}</div>`).join("");
+}
+function pickNew(not){
+  const tried=new Set(atts().map(a=>a.p));
+  let pool=P.filter(p=>!tried.has(p.id)&&p.id!==not);
+  if(!pool.length)pool=P.filter(p=>p.id!==not);
+  return pool[R(pool.length)].id;
+}
+
+/* ---------- case ---------- */
+let cur=null,tick=null,held=null;
+/* in-progress case autosave: survives reloads, and syncs across devices */
+const DK="sizing-gym-draft";let draftT=null;
+const live=()=>cur&&!cur.att&&!cur.rv?cur:held;
+function draftObj(){const c=live();if(!c)return null;c.u=Date.now();return{id:c.id,notes:c.notes||"",est:c.est||"",hn:c.hn||0,dl:c.dl?1:0,day:c.day||today(),sec:Math.floor((Date.now()-c.t0)/1000),u:c.u}}
+function saveDraft(now){
+  const d=draftObj();
+  try{d?localStorage.setItem(DK,JSON.stringify(d)):localStorage.removeItem(DK)}catch(e){}
+  if(!dbOK)return;
+  clearTimeout(draftT);const w=()=>put(base+"/draft",{k:"d",cur:d});
+  if(now)w();else draftT=setTimeout(w,1500);
+}
+function restoreDraft(d){
+  if(!d||!d.id||!PM[d.id])return false;
+  if(atts().some(a=>a.p===d.id&&a.t>(d.u||0)))return false;
+  cur={id:d.id,t0:Date.now()-(d.sec||0)*1000,notes:d.notes||"",est:d.est||"",att:null,hn:d.hn||0,dl:!!d.dl&&d.day===today(),day:d.day,u:d.u||0};
+  return true;
+}
+addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&live())saveDraft(true)});
+addEventListener("pagehide",()=>{if(live())saveDraft(true)});
+function openCase(id,dl){
+  held=null;
+  cur={id,t0:Date.now(),notes:"",est:"",att:null,hn:0,dl:!!dl,day:today()};
+  saveDraft();
+  if(location.hash==="#case")route();else location.hash="case";
+  scrollTo(0,0);
+}
+function reviewCase(attId){
+  const a=S.att[attId];if(!a||!PM[a.p])return;
+  if(cur&&!cur.att&&!cur.rv)held=cur;
+  cur={id:a.p,t0:0,notes:a.n||"",est:fmt(a.est,PM[a.p].m),att:attId,hn:a.hn||0,dl:!!a.dl,rv:true};
+  if(location.hash==="#case")route();else location.hash="case";
+  scrollTo(0,0);
+}
+function resumeCase(){if(held&&(!cur||cur.att||cur.rv)){cur=held;held=null}}
+function renderCase(){
+  const p=PM[cur.id],a=cur.att&&S.att[cur.att];
+  if(cur.hn==null)cur.hn=cur.h?2:0;
+  $("#v-case").innerHTML=`<div class="chead"><button class="btn" id="c-back">← Back</button><span class="tag">${esc(p.cat)}</span><span class="stars" title="Difficulty">${stars(p.d)}</span><button class="btn" id="c-nb">Number bank</button><span class="timer" id="c-tm">0:00</span></div>
+  <h2 class="cq">${esc(p.q)}</h2>
+  <div class="cgrid">
+    <div>
+      <label for="notes">Your work: clarify, structure, then math</label>
+      <textarea id="notes" placeholder="Clarify: what exactly are we counting?&#10;Structure: ___ × ___ × ___&#10;Math: write each assumption and the running number&#10;Sanity check: does it make sense from another angle?"></textarea>
+      <div id="c-hint">${hintHTML(p,cur.hn,!!a)}</div>
+    </div>
+    <div class="ans">
+      <label for="est" style="margin:0">Your final estimate <span class="small">(${esc(p.u)})</span></label>
+      <input id="est" autocomplete="off" placeholder="${p.m?"e.g. $12B":"e.g. 450K or 2.5M"}" ${a?"disabled":""}>
+      <div id="parsed"></div>
+      ${a?"":`<button class="btn primary" id="c-go">Lock in answer</button>`}
+      <p class="small" style="margin:0">Interviewers grade structure more than the number. Say your assumptions out loud as you type them.</p>
+    </div>
+  </div>
+  <div id="c-res">${a?resultHTML(p,a):""}</div>`;
+  const n=$("#notes"),e=$("#est");n.value=cur.notes;e.value=cur.est;
+  if(a){n.readOnly=true;if(!cur.notes)n.placeholder="Your notes weren't saved for this attempt. They will be from now on."}
+  n.oninput=()=>{cur.notes=n.value;saveDraft()};
+  e.oninput=()=>{cur.est=e.value;if(!a)saveDraft();const v=parse(e.value);$("#parsed").textContent=e.value.trim()?(isFinite(v)&&v>0?"Reads as "+fmt(v,p.m)+" ("+Math.round(v).toLocaleString()+")":"Try a format like 450K, 2.5M or 15B"):""};
+  e.oninput();
+  e.onkeydown=ev=>{if(ev.key==="Enter")submit()};
+  $("#c-back").onclick=()=>{location.hash=cur.rv?"progress":cur.dl?"today":"library"};
+  if($("#c-go"))$("#c-go").onclick=submit;
+  const bindH=()=>{const b=$("#c-hbtn");if(b)b.onclick=()=>{cur.hn++;saveDraft();$("#c-hint").innerHTML=hintHTML(p,cur.hn,false);bindH();$("#c-hbtn")?.focus()}};
+  bindH();
+  $("#c-nb").onclick=openNB;
+  if(a)bindResult(p,a);
+  clearInterval(tick);
+  const draw=()=>{const el=$("#c-tm");if(!el||!cur)return;const sec=a?a.sec:Math.floor((Date.now()-cur.t0)/1000);el.textContent=Math.floor(sec/60)+":"+pad(sec%60);el.classList.toggle("over",sec>300);$("#nb-live").textContent=a?"":el.textContent;if(!a&&sec%5===0){try{const d=draftObj();if(d)localStorage.setItem(DK,JSON.stringify(d))}catch(e){}}};
+  draw();if(!a)tick=setInterval(draw,1000);
+}
+function submit(){
+  const p=PM[cur.id],v=parse($("#est").value);
+  if(!(isFinite(v)&&v>0)){$("#parsed").textContent="Enter a number first, like 450K, 2.5M or 15B.";$("#est").focus();return}
+  const g=grade(v,p.a),t=Date.now(),id="a"+t;
+  S.att[id]={id,p:p.id,d:today(),t,u:t,est:v,sc:g.sc,ck:[0,0,0,0,0],hn:cur.hn||0,dl:cur.dl?1:0,sec:Math.floor((t-cur.t0)/1000),n:String(cur.notes||"").slice(0,5000)};
+  cur.att=id;persist(id);saveDraft(true);clearInterval(tick);renderCase();
+  setTimeout(()=>$("#c-res")?.scrollIntoView({behavior:"smooth",block:"start"}),50);
+}
+function resultHTML(p,a){
+  const g=grade(a.est,p.a),pos=Math.max(2,Math.min(98,50+50*Math.log10(g.x)));
+  const xs=g.x>=1?(g.x).toFixed(g.x<10?2:0)+"× the benchmark":(1/g.x).toFixed(1/g.x<10?2:0)+"× below the benchmark";
+  return `<div class="res">
+  <div class="verdict"><div><span class="small">Verdict</span><h2>${esc(g.v)}</h2></div><div><span class="small">Accuracy</span><div class="pts">${g.sc}</div></div><div><span class="small">Time</span><div class="pts" style="font-size:32px">${Math.floor(a.sec/60)}:${pad(a.sec%60)}</div></div></div>
+  <div class="cmp"><span>You: <b>${esc(fmt(a.est,p.m))}</b></span><span>Benchmark: <b>${esc(fmt(p.a,p.m))}</b></span><span class="small" style="align-self:center">${esc(xs)}</span></div>
+  <div class="gauge" aria-label="Your estimate on a log scale relative to the benchmark">
+    <span class="you" style="left:${pos}%"></span><span class="yl" style="left:${pos}%">You</span><span class="bm"></span>
+    <span class="lb" style="left:3%">÷10</span><span class="lb" style="left:35%">÷2</span><span class="lb" style="left:50%">benchmark</span><span class="lb" style="left:65%">×2</span><span class="lb" style="left:97%">×10</span>
+  </div>
+  <h3 style="font-size:22px;margin-top:8px">Grade your process <span class="small">(+10 XP each, be honest)</span></h3>
+  <div class="ck">${CK.map((c,i)=>`<label><input type="checkbox" data-i="${i}" ${a.ck&&a.ck[i]?"checked":""}><span>${c}</span></label>`).join("")}</div>
+  <p class="small" id="c-xp"></p>
+  <h3 style="font-size:26px;margin-top:30px">How I'd solve it</h3>
+  <div class="bd">
+    <div><h4>1. Clarify</h4><ul>${p.cl.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>
+    <div><h4>2. Two ways to solve it</h4><p class="small" style="margin-bottom:10px">Use whichever one clicks for you. In an interview, the second way also makes a great sanity check.</p>
+      <div class="ways" role="tablist">${[p.mn||"Main approach",p.alt.n].map((n,i)=>`<button class="way" role="tab" aria-selected="${i===0}" data-w="${i}">Way ${i+1}: ${esc(n)}</button>`).join("")}</div>
+      ${[{st:p.st,s:p.steps,w:""},{st:p.alt.st,s:p.alt.s,w:p.alt.w}].map((A,i)=>`<div class="wpane" data-w="${i}" ${i?"hidden":""}>
+        <div class="formula">${esc(A.st)}</div>
+        <table class="stack" style="margin-top:10px"><thead><tr><th>Step</th><th>Assumption</th><th>Running number</th></tr></thead><tbody>${A.s.map(s=>`<tr><td><b>${esc(s[0])}</b></td><td>${esc(s[1])}</td><td><b>${esc(s[2])}</b></td></tr>`).join("")}</tbody></table>
+        ${A.w?`<p class="small" style="margin-top:10px"><b>When this way helps:</b> ${esc(A.w)}</p>`:""}</div>`).join("")}
+    </div>
+    <div><h4>3. Sanity check</h4><p>${esc(p.sc)}</p></div>
+    <div><h4>4. So what</h4><p>${esc(p.sw)}</p></div>
+    <div><h4>Hints</h4>${hintHTML(p,4,true)}</div>
+    <div class="trap"><h4>Common trap</h4><p>${esc(p.tr)}</p></div>
+    <p class="small">Benchmark: ${esc(p.an)}</p>
+  </div>
+  <div class="row"><button class="btn primary" id="c-next">Next new case</button><button class="btn" id="c-retry">Retry this one</button><button class="btn" id="c-lib">Case library</button></div>
+  </div>`;
+}
+function bindResult(p,a){
+  const showXp=()=>{$("#c-xp").textContent="This case earned "+axp(a)+" XP"+(a.dl?" (incl. +20 daily bonus)":"")+(hpen(a)?" (−"+hpen(a)+" for hints)":"")+"."};
+  showXp();
+  $$(".way").forEach(b=>b.onclick=()=>{$$(".way").forEach(x=>x.setAttribute("aria-selected",x===b));$$(".wpane").forEach(x=>x.hidden=x.dataset.w!==b.dataset.w)});
+  $$(".ck input").forEach(b=>b.onchange=()=>{a.ck=a.ck||[0,0,0,0,0];a.ck[+b.dataset.i]=b.checked?1:0;a.u=Date.now();persist(a.id);showXp()});
+  $("#c-next").onclick=()=>openCase(pickNew(p.id),false);
+  $("#c-retry").onclick=()=>openCase(p.id,false);
+  $("#c-lib").onclick=()=>{location.hash="library"};
+}
+
+/* ---------- library ---------- */
+let lf="All";
+function renderLibrary(){
+  $("#chips").innerHTML=["All",...CATS,"Done","Not tried"].map(c=>`<button class="chip" aria-pressed="${lf===c}" data-c="${c}">${c}</button>`).join("");
+  $$("#chips .chip").forEach(b=>b.onclick=()=>{lf=b.dataset.c;renderLibrary()});
+  const list=P.filter(p=>lf==="All"||p.cat===lf||(lf==="Not tried"&&best(p.id)==null)||(lf==="Done"&&best(p.id)!=null));
+  $("#lgrid").innerHTML=list.map(p=>{const b=best(p.id);return`<button class="cc" data-id="${p.id}"><span class="small">${esc(p.cat)} · <span class="stars">${stars(p.d)}</span></span><h4>${esc(p.t)}</h4><span class="ft"><span>${esc(p.u)}</span>${b==null?`<span class="badge new">New</span>`:`<span class="badge">✓ Done · best ${b}</span>`}</span></button>`}).join("")||`<p>Nothing here yet.</p>`;
+  $$("#lgrid .cc").forEach(b=>b.onclick=()=>openCase(b.dataset.id,false));
+}
+$("#rnd").onclick=()=>openCase(pickNew(null),false);
+
+/* ---------- game feel: sound, haptics, number pad, effects ---------- */
+const coarse=()=>matchMedia("(pointer:coarse),(max-width:720px)").matches;
+let snd=true;try{snd=localStorage.getItem("sizing-gym-sound")!=="off"}catch(e){}
+let AC=null;
+function tone(fs,dur,type,gap,vol){
+  if(!snd)return;
+  try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();const t0=AC.currentTime+.01;
+  fs.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain(),s=t0+i*gap;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(vol,s+.012);g.gain.exponentialRampToValueAtTime(.0001,s+dur);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+dur+.03)})}catch(e){}
+}
+const sfx={ok:()=>tone([660,990],.12,"sine",.07,.13),bad:()=>tone([200,150],.18,"square",.1,.05),win:()=>tone([523,659,784,1047],.18,"triangle",.1,.14),tick:()=>tone([880],.04,"sine",0,.03)};
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+const soundBtn=()=>`<button class="btn sndb" data-snd aria-pressed="${snd}">${snd?"Sound on":"Sound off"}</button>`;
+document.addEventListener("click",e=>{const b=e.target.closest("[data-snd]");if(!b)return;snd=!snd;try{localStorage.setItem("sizing-gym-sound",snd?"on":"off")}catch(x){}$$("[data-snd]").forEach(x=>{x.setAttribute("aria-pressed",snd);x.textContent=snd?"Sound on":"Sound off"});if(snd)sfx.ok()});
+const KEYS=["7","8","9","⌫","4","5","6","K","1","2","3","M",".","0","B","✓"];
+const keypadHTML=id=>`<div class="kp" data-for="${id}">${KEYS.map(k=>`<button type="button" class="key${k==="✓"?" go":/[KMB⌫]/.test(k)?" fn":""}" data-k="${k}" aria-label="${k==="⌫"?"Delete":k==="✓"?"Check":k}">${k==="✓"?"Check":k}</button>`).join("")}</div>`;
+const kpHandlers={};
+document.addEventListener("click",e=>{
+  const k=e.target.closest(".key");if(!k)return;
+  const id=k.closest(".kp").dataset.for,inp=document.getElementById(id);if(!inp||inp.disabled)return;
+  const v=k.dataset.k;
+  if(v==="✓"){kpHandlers[id]&&kpHandlers[id]();return}
+  inp.value=v==="⌫"?inp.value.slice(0,-1):inp.value+v;
+  inp.dispatchEvent(new Event("input",{bubbles:true}));
+});
+function prepInput(el){if(el&&coarse()){el.setAttribute("inputmode","none");el.setAttribute("readonly","")}}
+function flash(el,cls){if(!el)return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)}
+function pop(el,text){if(!el)return;const s=document.createElement("span");s.className="pop";s.textContent=text;el.appendChild(s);setTimeout(()=>s.remove(),1000)}
+function confetti(){
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  const box=document.createElement("div"),cols=["#1240e0","#ff4d2e","#f5b301","#3fd48a","#7d98ff"];box.className="conf";
+  box.innerHTML=Array.from({length:70},(_,i)=>`<i style="left:${(Math.random()*100).toFixed(1)}%;background:${cols[i%5]};animation-delay:${(Math.random()*.5).toFixed(2)}s;animation-duration:${(1.6+Math.random()*1.4).toFixed(2)}s"></i>`).join("");
+  document.body.appendChild(box);setTimeout(()=>box.remove(),3600);
+}
+function toast(msg){let t=$("#toast");if(!t){t=document.createElement("div");t.id="toast";t.setAttribute("role","status");document.body.appendChild(t)}t.textContent=msg;flash(t,"show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2600)}
+
+/* ---------- sprint ---------- */
+let sp={on:false,end:0,score:0,q:null,iv:null,combo:0};
+const zs=n=>n+" zero"+(n===1?"":"s");
+function genQ(){
+  const t=R(5),F=fmt;
+  if(t<2){
+    const d1=2+R(8),m=R(7),d2=2+R(8),n=R(4),a=d1*10**m,b=d2*10**n,ans=a*b;
+    return{t:"Multiply",s:F(a)+" × "+F(b),a:ans,ex:`Multiply the front digits: ${d1} × ${d2} = ${d1*d2}. Count zeros: ${F(a)} has ${m}, ${F(b)} has ${n}, so ${m+n} in total. ${m+n?`${d1*d2} followed by ${zs(m+n)} = `:"Answer: "}${F(ans)}.`};
+  }
+  if(t<4){
+    const d1=2+R(8),k=R(6),d2=2+R(8),n=R(3),ans=d1*10**k,b=d2*10**n,A=ans*b,f=d1*d2;
+    return{t:"Divide",s:F(A)+" ÷ "+F(b),a:ans,ex:(n?`Cross off ${zs(n)} from both numbers. `:"")+`Now it's ${f}${k?" followed by "+zs(k):""} ÷ ${d2}. Do ${f} ÷ ${d2} = ${d1}`+(k?`, then put back the ${zs(k)}`:"")+` → ${F(ans)}.`};
+  }
+  const pc=[5,10,15,20,25,30,40,60,75][R(9)],bs=[12,16,24,32,40,48,60,80][R(8)]*10**(2+R(6)),ans=pc*bs/100,ten=bs/10;
+  const ex={5:`10% is ${F(ten)}. 5% is half of that → ${F(ans)}.`,10:`10% = divide by 10: ${F(bs)} ÷ 10 = ${F(ans)}.`,15:`10% is ${F(ten)}, and 5% is half of that (${F(ten/2)}). Add them → ${F(ans)}.`,20:`20% = divide by 5: ${F(bs)} ÷ 5 = ${F(ans)}. Or take 10% (${F(ten)}) and double it.`,25:`25% = divide by 4: ${F(bs)} ÷ 4 = ${F(ans)}. Halve it twice if that's easier.`,30:`10% is ${F(ten)}. Times 3 → ${F(ans)}.`,40:`10% is ${F(ten)}. Times 4 → ${F(ans)}.`,60:`10% is ${F(ten)}. Times 6 → ${F(ans)}.`,75:`25% is ${F(bs/4)} (divide by 4). Times 3 → ${F(ans)}.`}[pc];
+  return{t:"Percent",s:pc+"% of "+F(bs),a:ans,ex};
+}
+function renderReview(){
+  const L=sp.log||[],box=$("#sp-rev");
+  if(!L.length){box.innerHTML="";return}
+  const ok=L.filter(q=>q.st==="ok").length,miss=L.length-ok;
+  const types=["Multiply","Divide","Percent"].map(t=>{const x=L.filter(q=>q.t===t);return[t,x.filter(q=>q.st==="ok").length,x.length]}).filter(x=>x[2]);
+  const weak=types.filter(x=>x[1]<x[2]).sort((a,b)=>a[1]/a[2]-b[1]/b[2])[0];
+  box.innerHTML=`<h2 style="font-size:clamp(26px,3vw,34px)">Sprint review</h2>
+  <p>${L.length} question${L.length===1?"":"s"} · ${ok} correct${miss?" · "+miss+" to learn from":""}</p>
+  <div class="tiles">${types.map(([t,c,n])=>`<div class="tile"><b>${c}/${n}</b><span>${t}</span></div>`).join("")}</div>
+  ${weak?`<div class="weak"><b>Work on ${weak[0].toLowerCase()} problems.</b> Read the shortcuts on the ones you missed, then go again.</div>`:`<div class="weak" style="border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--bg))"><b>Clean sprint.</b> Try to answer more questions next time.</div>`}
+  ${miss?`<div class="row"><button class="btn" id="rv-f" aria-pressed="false">Show only misses</button></div>`:""}
+  <ol class="rev">${L.map(q=>`<li class="${q.st}"><div class="rq"><span class="rs">${q.st==="ok"?"Correct":q.st==="skip"?"Skipped":"Missed"}</span><b>${esc(q.s)} = ${esc(fmt(q.a))}</b>${q.st==="miss"?`<span class="small">You said ${esc(q.you)}</span>`:""}</div><p><span class="small">Shortcut:</span> ${esc(q.ex)}</p></li>`).join("")}</ol>`;
+  const f=$("#rv-f");
+  if(f)f.onclick=()=>{const on=f.getAttribute("aria-pressed")!=="true";f.setAttribute("aria-pressed",on);f.textContent=on?"Show all":"Show only misses";$$(".rev li").forEach(li=>li.hidden=on&&li.classList.contains("ok"))};
+}
+function spNext(){sp.q=genQ();$("#sp-q").textContent=sp.q.s;$("#sp-in").value="";if(!coarse())$("#sp-in").focus()}
+function spStart(){
+  document.body.classList.add("focus");scrollTo(0,0);
+  sp={on:true,end:Date.now()+60000,score:0,q:null,iv:null,log:[],combo:0,maxc:0};$("#sp-rev").innerHTML="";$("#sp-c").textContent="";$(".spbox").classList.add("live");
+  $("#sp-in").disabled=false;$("#sp-skip").disabled=false;$("#sp-go").disabled=true;$("#sp-s").textContent=0;$("#sp-fb").textContent="";
+  spNext();
+  sp.iv=setInterval(()=>{const ms=Math.max(0,sp.end-Date.now()),l=Math.ceil(ms/1000);$("#sp-t").textContent=l;$("#sp-bar").style.width=(ms/600)+"%";$(".spbox").classList.toggle("hurry",l<=10);if(ms<=0)spEnd()},100);
+}
+function spAnswer(skip){
+  if(!sp.on)return;
+  const raw=$("#sp-in").value.trim(),g=parse(raw),ok=!skip&&isFinite(g)&&Math.abs(g-sp.q.a)/sp.q.a<0.011;
+  sp.log.push({...sp.q,st:ok?"ok":skip?"skip":"miss",you:raw||"nothing"});
+  if(ok){sp.score++;sp.combo++;sp.maxc=Math.max(sp.maxc,sp.combo);$("#sp-s").textContent=sp.score;$("#sp-fb").textContent="Correct: "+sp.q.s+" = "+fmt(sp.q.a);sfx.ok();flash($(".spbox"),"okf");pop($(".spbox"),"+1")}
+  else{sp.combo=0;$("#sp-fb").textContent=(skip?"Skipped. ":"Not quite. ")+sp.q.s+" = "+fmt(sp.q.a);if(!skip){sfx.bad();buzz(60);flash($(".spbox"),"shake")}}
+  $("#sp-c").textContent=sp.combo>=3?"Combo ×"+sp.combo:"";
+  spNext();
+}
+function spEnd(){
+  clearInterval(sp.iv);sp.on=false;document.body.classList.remove("focus");$(".spbox").classList.remove("live","hurry");$("#sp-c").textContent="";
+  $("#sp-in").disabled=true;$("#sp-skip").disabled=true;$("#sp-go").disabled=false;$("#sp-go").textContent="Go again";
+  const nb=sp.score>(S.sb||0);
+  S.sx=(S.sx||0)+sp.score*5;S.sb=Math.max(S.sb||0,sp.score);
+  const k=today();S.days[k]={...dayRec(),s:(dayRec().s||0)+1};
+  persist();
+  $("#sp-q").textContent=sp.score+" correct";
+  $("#sp-fb").textContent=(nb?"New personal best! ":"")+"+"+sp.score*5+" XP. Most people start around 5–8; 15+ is strong."+(sp.log.length?" Your review is below.":"");
+  $("#sp-b").textContent=S.sb;
+  if(nb&&sp.score>0){sfx.win();confetti()}else sfx.tick();
+  if(sp.maxc>=3)$("#sp-fb").textContent+=" Best combo: "+sp.maxc+".";
+  renderReview();
+}
+$("#sp-go").onclick=spStart;$("#sp-skip").onclick=()=>spAnswer(true);
+$("#sp-in").onkeydown=e=>{if(e.key==="Enter")spAnswer(false)};
+$("#sp-kp").innerHTML=keypadHTML("sp-in");kpHandlers["sp-in"]=()=>spAnswer(false);prepInput($("#sp-in"));
+function renderSprint(){$("#sp-b").textContent=S.sb||0}
+
+/* ---------- numbers ---------- */
+let fc=null,fcDone=false;
+function fcPick(){
+  const pool=N.filter(n=>(S.cards[n.id]?.st||0)<2&&(!fc||n.id!==fc.id));
+  const src=pool.length?pool:N.filter(n=>!fc||n.id!==fc.id);
+  fc=src[R(src.length)];fcDone=false;
+  $("#fc-q").textContent=fc.l;$("#fc-in").value="";$("#fc-fb").textContent="";$("#fc-go").hidden=false;
+  $("#fc-m").textContent=mastered()+" / "+N.length+" mastered";
+}
+function fcCheck(){
+  if(!fc||fcDone)return;
+  const g=parse($("#fc-in").value);
+  if(!(isFinite(g)&&g>0)){$("#fc-fb").textContent="Type a number, like 130M or 2.5.";return}
+  const ok=Math.abs(g-fc.v)/fc.v<=0.25;fcDone=true;
+  const c=S.cards[fc.id]||{c:0,w:0,st:0};
+  S.cards[fc.id]=ok?{c:c.c+1,w:c.w,st:c.st+1}:{c:c.c,w:c.w+1,st:0};
+  const k=today();S.days[k]={...dayRec(),c:(dayRec().c||0)+1};
+  persist();
+  if(ok){sfx.ok();flash($(".fc"),"okf");pop($(".fc"),"+5 XP")}else{sfx.bad();buzz(60);flash($(".fc"),"shake")}
+  $("#fc-fb").innerHTML=`<b>${ok?"Right (+5 XP).":"Not quite."}</b> ${esc(fc.l)}: <b>${esc(fc.s)}</b>. ${esc(fc.tip)}`;
+  $("#fc-m").textContent=mastered()+" / "+N.length+" mastered";
+  renderSheet();
+}
+$("#fc-go").onclick=fcCheck;$("#fc-next").onclick=fcPick;
+$("#fc-in").onkeydown=e=>{if(e.key==="Enter"){fcDone?fcPick():fcCheck()}};
+$("#fc-kp").innerHTML=keypadHTML("fc-in");kpHandlers["fc-in"]=()=>fcDone?fcPick():fcCheck();prepInput($("#fc-in"));
+function renderSheet(){
+  const groups=[...new Set(N.map(n=>n.g))];
+  $("#ngrid").innerHTML=groups.map(g=>`<div><h4>${g}</h4><table class="stack"><thead><tr><th>Number</th><th>Value</th><th>Memory hook</th><th>Mastered</th></tr></thead><tbody>${N.filter(n=>n.g===g).map(n=>`<tr><td>${esc(n.l)}</td><td class="nv">${esc(n.s)}</td><td class="small">${esc(n.tip)}</td><td class="mk">${(S.cards[n.id]?.st||0)>=2?"✓":""}</td></tr>`).join("")}</tbody></table></div>`).join("");
+}
+function renderNumbers(){if(!fc)fcPick();else $("#fc-m").textContent=mastered()+" / "+N.length+" mastered";renderSheet()}
+
+/* ---------- progress ---------- */
+function renderProgress(){
+  const A=atts().sort((a,b)=>b.t-a.t),last=A.slice(0,10);
+  const avg=last.length?Math.round(last.reduce((s,a)=>s+a.sc,0)/last.length):0;
+  const uniq=new Set(A.map(a=>a.p)).size;
+  const T=[[streak(),"day streak"],[bestStreak(),"best streak"],[uniq+"/"+P.length,"cases tried"],[last.length?avg:"—","avg accuracy (last 10)"],[mastered()+"/"+N.length,"numbers mastered"],[S.sb||0,"best math sprint"],[DM.reduce((s,m)=>s+drStars(m.id),0)+"/"+3*DM.length,"drill stars"]];
+  $("#p-tiles").innerHTML=T.map(([b,s])=>`<div class="tile"><b>${b}</b><span>${s}</span></div>`).join("");
+  const cnt={};for(const a of A)cnt[a.d]=(cnt[a.d]||0)+1;
+  let cells="";const t=today();
+  for(let i=27;i>=0;i--){const k=addDays(t,-i),n=cnt[k]||0;cells+=`<i class="${n>=3?"l3":n==2?"l2":n==1?"l1":""} ${i===0?"td":""}" title="${k}: ${n} case${n===1?"":"s"}">${+k.slice(8)}</i>`}
+  $("#p-hm").innerHTML=cells;
+  const cs=CATS.map(c=>{const xs=A.filter(a=>PM[a.p].cat===c);return[c,xs.length?Math.round(xs.reduce((s,a)=>s+a.sc,0)/xs.length):null,xs.length]});
+  $("#p-cats").innerHTML=cs.map(([c,v,n])=>`<div class="bar"><span>${c}</span><span class="tr"><i style="width:${v||0}%"></i></span><b>${v==null?"—":v}</b></div>`).join("");
+  const tried=cs.filter(x=>x[1]!=null).sort((a,b)=>a[1]-b[1]),untried=cs.filter(x=>x[1]==null);
+  const w=untried.length?untried[0][0]:(tried.length&&tried[0][1]<85?tried[0][0]:null);
+  $("#p-weak").innerHTML=w?`<div class="weak"><b>Focus next:</b> ${untried.length?"you haven't tried a "+esc(w)+" case yet.":"your lowest category is "+esc(w)+"."} <button class="btn" id="p-go" style="margin-top:8px">Try a ${esc(w)} case</button></div>`:"";
+  if($("#p-go"))$("#p-go").onclick=()=>{const pool=P.filter(p=>p.cat===w);openCase(pool[R(pool.length)].id,false)};
+  const byCase=P.map(p=>{const xs=A.filter(a=>a.p===p.id);if(!xs.length)return null;const b=xs.reduce((m,a)=>a.sc>m.sc?a:m,xs[0]);return{p,n:xs.length,b,last:xs[0]}}).filter(Boolean).sort((x,y)=>y.last.t-x.last.t);
+  const left=P.length-byCase.length;
+  $("#p-done").innerHTML=byCase.length?`<table class="stack"><thead><tr><th>Case</th><th>Tries</th><th>Best</th><th>Last tried</th><th></th></tr></thead><tbody>${byCase.map(r=>`<tr><td><b>${esc(r.p.t)}</b><br><span class="small">${esc(r.p.cat)} · ${stars(r.p.d)}</span></td><td>${r.n}</td><td><b>${r.b.sc}</b></td><td>${esc(r.last.d)}</td><td><span class="tact"><button class="btn" data-rv="${esc(r.b.id)}">See solution</button><button class="btn" data-try="${r.p.id}">Try again</button></span></td></tr>`).join("")}</tbody></table>
+   <p class="small" style="margin-top:10px">${left?`${left} case${left===1?"":"s"} not tried yet. <a href="#library" id="p-nt">See them</a>.`:"You've tried every case."}</p>`:`<p>No cases yet. <a href="#today">Start today's case</a>.</p>`;
+  $$("#p-done [data-rv]").forEach(b=>b.onclick=()=>reviewCase(b.dataset.rv));
+  $$("#p-done [data-try]").forEach(b=>b.onclick=()=>openCase(b.dataset.try,false));
+  if($("#p-nt"))$("#p-nt").onclick=()=>{lf="Not tried"};
+  $("#p-recent").innerHTML=A.length?`<table class="stack"><thead><tr><th>Date</th><th>Case</th><th>You</th><th>Benchmark</th><th>Accuracy</th><th>XP</th></tr></thead><tbody>${A.slice(0,25).map(a=>{const p=PM[a.p];return`<tr><td>${esc(a.d)}</td><td><a href="#" data-rv="${esc(a.id)}">${esc(p.t)}</a></td><td>${esc(fmt(a.est,p.m))}</td><td>${esc(fmt(p.a,p.m))}</td><td><b>${a.sc}</b></td><td>${axp(a)}</td></tr>`}).join("")}</tbody></table><p class="small">Tap a case name to see that attempt and the full solution.</p>`:"";
+  $$("#p-recent a[data-rv]").forEach(l=>l.onclick=e=>{e.preventDefault();reviewCase(l.dataset.rv)});
+}
+
+/* ---------- shortcut drills ---------- */
+const ri=(a,b)=>a+R(b-a+1),pick=a=>a[R(a.length)];
+const Lx=n=>(+(+n).toPrecision(12)).toLocaleString("en-US",{maximumFractionDigits:3});
+const SUF={K:1e3,M:1e6,B:1e9};
+const zw=n=>n+" zero"+(n===1?"":"s");
+const DM=[
+{id:"zmul",n:"Zeros: multiplying",tag:"Multiply the digits, add the zeros",
+ rule:["Split each number into front digits and zeros: 70K = 7 and 4 zeros.","Multiply the front digits.","Add up all the zeros, then put them back on.","Name it by groups of three: 3 zeros = K, 6 = M, 9 = B, 12 = T."],
+ ex:{q:"70K × 70K",s:["Digits: 7 × 7 = 49","Zeros: 4 + 4 = 8","49 followed by 8 zeros = 4,900,000,000","= 4.9B"]},
+ gen(){const d1=ri(2,9),d2=ri(2,9),e1=ri(0,6),e2=ri(0,5),a=d1*10**e1,b=d2*10**e2,p=d1*d2,z=e1+e2,ans=a*b;const s=[`Digits: ${d1} × ${d2} = ${p}`,`Zeros: ${fmt(a)} has ${e1}, ${fmt(b)} has ${e2} → ${z} total`,`${p} followed by ${zw(z)} = ${Lx(ans)}`];if(fmt(ans)!==Lx(ans))s.push(`= ${fmt(ans)}`);return{q:fmt(a)+" × "+fmt(b),a:ans,s}}},
+{id:"zdiv",n:"Zeros: dividing",tag:"Cross off zeros, then divide",
+ rule:["Cross off the same number of zeros from both numbers.","Divide what's left.","Check by multiplying back: answer × divisor should give the first number."],
+ ex:{q:"4.8M ÷ 600",s:["4.8M = 4,800,000","Cross off 2 zeros from both: 48,000 ÷ 6","48 ÷ 6 = 8, then put back 3 zeros → 8,000","= 8K"]},
+ gen(){const d1=ri(2,9),k=ri(0,6),d2=ri(2,9),n=ri(0,3),ans=d1*10**k,b=d2*10**n,A=ans*b,f=d1*d2;const s=[];if(n)s.push(`Cross off ${zw(n)} from both: ${Lx(A/10**n)} ÷ ${d2}`);s.push(`${f} ÷ ${d2} = ${d1}`+(k?`, then put back ${zw(k)} → ${Lx(ans)}`:""));if(fmt(ans)!==Lx(ans))s.push(`= ${fmt(ans)}`);return{q:fmt(A)+" ÷ "+fmt(b),a:ans,s}}},
+{id:"five",n:"× 5 and ÷ 5",tag:"Halve, then add a zero",
+ rule:["× 5 = halve it, then × 10. (5 is half of 10.)","× 50 = halve it, then × 100.","÷ 5 = double it, then ÷ 10."],
+ ex:{q:"264 × 5",s:["Half of 264 = 132","Add a zero → 1,320"]},
+ gen(){const t=R(4);
+  if(t===0){const n=2*ri(6,499);return{q:`${n} × 5`,a:n*5,s:[`Half of ${n} = ${n/2}`,`Add a zero → ${Lx(n*5)}`]}}
+  if(t===1){const n=2*ri(6,249);return{q:`${n} × 50`,a:n*50,s:[`Half of ${n} = ${n/2}`,`Add two zeros → ${Lx(n*50)}`]}}
+  if(t===2){const n=5*ri(4,199);return{q:`${n} ÷ 5`,a:n/5,s:[`Double ${n} = ${Lx(n*2)}`,`Remove a zero → ${Lx(n/5)}`]}}
+  const n=ri(12,96),u=pick(["K","M","B"]);return{q:`${n}${u} × 5`,a:n*5*SUF[u],s:[`Half of ${n} = ${Lx(n/2)}`,`× 10 → ${Lx(n*5)}${u}`,`= ${fmt(n*5*SUF[u])}`]}}},
+{id:"quarter",n:"× 25, × 2.5, ÷ 25, ÷ 2.5",tag:"Quarters: divide or multiply by 4",
+ rule:["× 25 = ÷ 4, then × 100. (25 is a quarter of 100.)","× 2.5 = ÷ 4, then × 10.","÷ 25 = × 4, then ÷ 100.","÷ 2.5 = × 4, then ÷ 10.","÷ 4 is halving twice; × 4 is doubling twice."],
+ ex:{q:"330M ÷ 2.5",s:["330 × 4 = 1,320 (double twice: 660, 1,320)","Remove a zero → 132M"]},
+ gen(){const t=R(4);
+  if(t===0){const n=4*ri(3,99);return{q:`${n} × 25`,a:n*25,s:[`${n} ÷ 4 = ${n/4} (halve twice: ${n/2}, ${n/4})`,`Add two zeros → ${Lx(n*25)}`]}}
+  if(t===1){const n=4*ri(3,99),u=pick(["","M"]),m=u?1e6:1,s=[`${n} ÷ 4 = ${n/4} (halve twice: ${n/2}, ${n/4})`,`Add a zero → ${Lx(n*2.5)}${u}`];if(u)s.push(`= ${fmt(n*2.5*m)}`);return{q:`${n}${u} × 2.5`,a:n*2.5*m,s}}
+  if(t===2){const n=25*ri(2,60);return{q:`${Lx(n)} ÷ 25`,a:n/25,s:[`${Lx(n)} × 4 = ${Lx(n*4)} (double twice)`,`Remove two zeros → ${Lx(n/25)}`]}}
+  const n=5*ri(10,99),u=pick(["","M"]),m=u?1e6:1,s=[`${n} × 4 = ${Lx(n*4)} (double twice: ${Lx(n*2)}, ${Lx(n*4)})`,`Remove a zero → ${Lx(n/2.5)}${u}`];if(u)s.push(`= ${fmt(n/2.5*m)}`);return{q:`${n}${u} ÷ 2.5`,a:n/2.5*m,s}}},
+{id:"dbl",n:"× 4, × 8, × 16",tag:"Double over and over",
+ rule:["× 4 = double twice.","× 8 = double 3 times.","× 16 = double 4 times.","Say each step out loud so you don't lose count."],
+ ex:{q:"264 × 16",s:["16 = doubling 4 times","264 → 528 → 1,056 → 2,112 → 4,224"]},
+ gen(){const n=pick([ri(12,99),ri(101,399)]),k=pick([2,3,4]),c=[n];for(let i=0;i<k;i++)c.push(c[i]*2);return{q:`${n} × ${2**k}`,a:n*2**k,s:[`${2**k} = doubling ${k} times`,c.map(Lx).join(" → ")]}}},
+{id:"hlv",n:"÷ 4, ÷ 8, ÷ 16",tag:"Halve over and over",
+ rule:["÷ 4 = halve twice.","÷ 8 = halve 3 times.","÷ 16 = halve 4 times.","Decimals are fine: half of 33 is 16.5."],
+ ex:{q:"264 ÷ 16",s:["16 = halving 4 times","264 → 132 → 66 → 33 → 16.5"]},
+ gen(){const k=pick([2,3,4]),d=2**k,n=(d/2)*ri(8,150),c=[n];for(let i=0;i<k;i++)c.push(c[i]/2);return{q:`${Lx(n)} ÷ ${d}`,a:n/d,s:[`÷ ${d} = halving ${k} times`,c.map(Lx).join(" → ")]}}},
+{id:"split",n:"× 9, 11, 12, 15, 19, 21",tag:"Use × 10 or × 20, then adjust",
+ rule:["× 9 = × 10, then subtract one more.","× 11 = × 10, then add one more.","× 12 = × 10 plus × 2.","× 15 = × 10 plus half of that.","× 19 = × 20 minus one; × 21 = × 20 plus one."],
+ ex:{q:"47 × 9",s:["47 × 10 = 470","Minus 47 → 423"]},
+ gen(){const n=pick([ri(13,99),ri(101,299)]),t=pick([9,11,12,15,16,19,21]);
+  const m={9:[`${n} × 10 = ${Lx(n*10)}`,`Minus ${n} → ${Lx(n*9)}`],11:[`${n} × 10 = ${Lx(n*10)}`,`Plus ${n} → ${Lx(n*11)}`],12:[`${n} × 10 = ${Lx(n*10)}`,`${n} × 2 = ${n*2}`,`Add → ${Lx(n*12)}`],15:[`${n} × 10 = ${Lx(n*10)}`,`Half of that = ${Lx(n*5)}`,`Add → ${Lx(n*15)}`],16:[`${n} × 10 = ${Lx(n*10)}`,`${n} × 6 = ${Lx(n*6)}`,`Add → ${Lx(n*16)}`],19:[`${n} × 20 = ${Lx(n*20)}`,`Minus ${n} → ${Lx(n*19)}`],21:[`${n} × 20 = ${Lx(n*20)}`,`Plus ${n} → ${Lx(n*21)}`]};
+  return{q:`${n} × ${t}`,a:n*t,s:m[t]}}},
+{id:"pct",n:"Percentages",tag:"Start from 10%",
+ rule:["10% = ÷ 10. Find it first.","5% = half of 10%. 15% = 10% + 5%.","20% = ÷ 5, or 10% × 2. 25% = ÷ 4.","30%, 40%, 60% = 10% × 3, 4, 6. 75% = 25% × 3."],
+ ex:{q:"15% of 360M",s:["10% = 36M","5% = half = 18M","Add → 54M"]},
+ gen(){const pc=pick([5,10,15,20,25,30,40,60,75]),bs=pick([12,16,24,32,40,48,60,80,120,240,360,480])*10**ri(1,7),a=pc*bs/100,ten=bs/10,F=fmt;
+  const s={5:[`10% = ${F(ten)}`,`5% = half of that → ${F(a)}`],10:[`10% = ÷ 10 → ${F(a)}`],15:[`10% = ${F(ten)}`,`5% = half = ${F(ten/2)}`,`Add → ${F(a)}`],20:[`20% = ÷ 5 (or 10% × 2)`,`${F(bs)} ÷ 5 = ${F(a)}`],25:[`25% = ÷ 4 (halve twice)`,`${F(bs)} → ${F(bs/2)} → ${F(a)}`],30:[`10% = ${F(ten)}`,`× 3 → ${F(a)}`],40:[`10% = ${F(ten)}`,`× 4 → ${F(a)}`],60:[`10% = ${F(ten)}`,`× 6 → ${F(a)}`],75:[`25% = ${F(bs/4)} (÷ 4)`,`× 3 → ${F(a)}`]}[pc];
+  return{q:`${pc}% of ${F(bs)}`,a,s}}},
+{id:"frac",n:"Multiplying by fractions",tag:"Simplify first, then divide",
+ rule:["Simplify the fraction before you multiply: 5/80 = 1/16.","Divide top and bottom by the same number until you can't anymore.","Then divide: 1/2, 1/4, 1/8, 1/16 are just halving."],
+ ex:{q:"264M × 5/80",s:["Simplify: 5/80 = 1/16","÷ 16 = halve 4 times: 264 → 132 → 66 → 33 → 16.5","= 16.5M"]},
+ gen(){const[nu,de,x]=pick([[5,80,16],[10,40,4],[15,60,4],[5,40,8],[12,36,3],[20,80,4],[6,48,8],[10,50,5],[25,75,3],[2,16,8],[15,45,3],[9,36,4],[4,64,16],[7,28,4],[20,100,5]]),k=ri(3,60),u=pick(["K","M","B"]),n=x*k,s=[`Simplify: ${nu}/${de} = 1/${x}`];
+  if([2,4,8,16].includes(x)){const c=[n];while(c.length<=Math.log2(x))c.push(c[c.length-1]/2);s.push(`÷ ${x} = halve ${Math.log2(x)} times: ${c.map(Lx).join(" → ")}`)}else s.push(`${n} ÷ ${x} = ${Lx(n/x)}`);
+  s.push(`= ${fmt(n/x*SUF[u])}`);return{q:`${n}${u} × ${nu}/${de}`,a:n/x*SUF[u],s}}},
+{id:"fpct",n:"Fractions as percents",tag:"Memorize the table",pf:1,
+ rule:["1/2 = 50% · 1/3 ≈ 33% · 1/4 = 25% · 1/5 = 20%","1/6 ≈ 17% · 1/8 = 12.5% · 1/10 = 10% · 1/12 ≈ 8%","For 3/8: 1/8 is 12.5%, × 3 = 37.5%.","Type the percent, like 37.5. Close counts (33 for 1/3)."],
+ ex:{q:"3/8 as a %",s:["1/8 = 12.5% (half of 25%)","× 3 = 37.5%"]},
+ gen(){const B={2:50,3:33.3,4:25,5:20,6:16.7,8:12.5,9:11.1,10:10,12:8.3,16:6.25,20:5},H={2:"half of 100%",3:"one third, about 33%",4:"halve twice: 50 → 25",5:"100 ÷ 5",6:"half of 1/3: 33 ÷ 2 ≈ 17",8:"half of 1/4: 25 → 12.5",9:"a bit more than 1/10, about 11%",10:"100 ÷ 10",12:"half of 1/6, about 8%",16:"half of 1/8: 12.5 → 6.25",20:"half of 10%"};
+  const[a,b,p]=pick([[1,2,50],[1,3,33.3],[2,3,66.7],[1,4,25],[3,4,75],[1,5,20],[2,5,40],[3,5,60],[1,6,16.7],[5,6,83.3],[1,8,12.5],[3,8,37.5],[5,8,62.5],[1,9,11.1],[1,10,10],[1,12,8.3],[1,16,6.25],[1,20,5]]);
+  return{q:`${a}/${b} as a %`,a:p,tol:.04,s:a>1?[`1/${b} = ${B[b]}% (${H[b]})`,`× ${a} = ${p}%`]:[`1/${b} = ${p}% (${H[b]})`]}}},
+{id:"near",n:"÷ 90 and × or ÷ 365",tag:"Estimate, then adjust ~10%",est:1,
+ rule:["÷ 90 ≈ ÷ 100, then add about 10%.","Per day → per year: × 365 ≈ × 400, then subtract 10%.","Per year → per day: ÷ 365 ≈ ÷ 400, then add 10%.","These are estimates: within 5% counts."],
+ ex:{q:"1.32B ÷ 90",s:["÷ 100 = 13.2M","90 is about 10% smaller than 100, so add ~10% → about 14.5M","Exact: 14.7M. Close enough."]},
+ gen(){const t=R(3);
+  if(t===0){const A=ri(10,99)*10**ri(3,9),x=A/90;return{q:`${fmt(A)} ÷ 90`,a:x,s:[`÷ 100 = ${fmt(A/100)}`,`Add ~10% → ${fmt(A/100*1.1)}`,`Exact: ${fmt(x)}`]}}
+  if(t===1){const d=ri(2,99)*10**ri(1,6),x=d*365;return{q:`${fmt(d)} per day → per year`,a:x,s:[`× 400 = ${fmt(d*400)}`,`Subtract 10% → ${fmt(d*360)}`,`Exact: ${fmt(x)}`]}}
+  const y=ri(10,99)*10**ri(4,10),x=y/365;return{q:`${fmt(y)} per year → per day`,a:x,s:[`÷ 400 = ${fmt(y/400)}`,`Add 10% → ${fmt(y/400*1.1)}`,`Exact: ${fmt(x)}`]}}},
+{id:"round",n:"Round, then fix",tag:"Use a nearby round number",
+ rule:["Find a round number close by: 98 = 100 − 2, 249 = 250 − 1.","Multiply by the round number (the easy part).","Fix the small difference: subtract or add it back."],
+ ex:{q:"98 × 35",s:["98 = 100 − 2","100 × 35 = 3,500","2 × 35 = 70","Subtract → 3,430"]},
+ gen(){const B=pick([100,50,200,250,1000]),d=pick([-3,-2,-1,1,2,3]),a=B+d,b=ri(12,48),ans=a*b,ad=Math.abs(d);
+  return{q:`${a} × ${b}`,a:ans,s:[`${a} = ${B} ${d<0?"−":"+"} ${ad}`,`${B} × ${b} = ${Lx(B*b)}`+(B===250?` (${b} ÷ 4 = ${Lx(b/4)}, add three zeros)`:B===50?` (half of ${b} = ${Lx(b/2)}, add two zeros)`:""),`${ad} × ${b} = ${ad*b}`,`${d<0?"Subtract":"Add"} → ${Lx(ans)}`]}}},
+{id:"mix",n:"Final mix",tag:"15 problems from every method",
+ rule:["A random mix from all 12 methods.","First decide which trick fits, then use it.","Name the method in your head before you start the math."],
+ ex:{q:"Example: 40K × 300",s:["Which trick? Zeros: multiplying","4 × 3 = 12, zeros 3 + 2 = 5 → 1,200,000 = 1.2M"]},
+ gen(){const m=pick(DM.filter(x=>x.id!=="mix"));const g=m.gen();g.mn=m.n;if(m.est)g.tol=.06;return g}}
+];
+const DMM=Object.fromEntries(DM.map(m=>[m.id,m]));
+let dr=null,drAuto=null,drTick=null;
+const DT=m=>m.id==="mix"?180:120;
+const noYou=q=>q.you==="—";
+const mmss=s=>Math.floor(s/60)+":"+pad(s%60);
+const better=(c1,t1,c2,t2)=>c2==null||c1>c2||(c1===c2&&t1<t2);
+function drStars(id){const d=S.dr[id];if(!d)return 0;return d.bp>=100&&d.bt&&d.bt<=DT(DMM[id])?3:d.bp>=90?2:d.bp>=70?1:0}
+function drUnlocked(i){const m=DM[i];if(S.dr[m.id])return true;if(m.id==="mix")return DM.every(x=>x.id==="mix"||drStars(x.id)>=1);return i===0||drStars(DM[i-1].id)>=1}
+const drBest=id=>{const d=S.dr[id];return d&&d.bc!=null?`${d.bc}/${id==="mix"?15:10} in ${mmss(d.bsec)}`:""};
+const starSVG=on=>`<svg viewBox="0 0 24 24" class="st${on?" on":""}" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg>`;
+const stars3=n=>`<span class="stars3" aria-label="${n} of 3 stars">${[0,1,2].map(i=>starSVG(i<n)).join("")}</span>`;
+const lockSVG=`<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>`;
+const clockSVG=`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13.5" r="8"/><path d="M12 13.5V9.5M10 2.5h4"/></svg>`;
+function drNextId(){
+  for(let i=0;i<DM.length;i++)if(DM[i].id!=="mix"&&drUnlocked(i)&&drStars(DM[i].id)<2)return DM[i].id;
+  if(drUnlocked(DM.length-1)&&drStars("mix")<2)return"mix";
+  return(DM.find(m=>drStars(m.id)<3)||DM[0]).id;
+}
+function drClock(){
+  clearInterval(drTick);
+  const f=()=>{const el=$("#dr-clock");if(!el||!dr||dr.ph!=="q"){clearInterval(drTick);return}el.textContent=mmss(Math.floor((Date.now()-dr.t0)/1000))};
+  f();drTick=setInterval(f,250);
+}
+function drStart(id){
+  const m=DMM[id],N=id==="mix"?15:10,qs=[];
+  for(let i=0;i<N;i++){let g,t=0;do{g=m.gen();t++}while(qs.some(q=>q.q===g.q)&&t<20);if(m.est)g.tol=.06;qs.push(g)}
+  dr={m:id,ph:"q",i:0,qs,t0:Date.now(),qt:Date.now(),combo:0,maxc:0};
+  renderDrills();scrollTo(0,0);if(!coarse())setTimeout(()=>$("#dr-in")?.focus(),30);
+}
+const drShow=(m,q,a)=>m.pf||q.mn==="Fractions as percents"?a+"%":(parse(fmt(a))===a||m.est||q.tol>.05)?fmt(a):Lx(a);
+function drCheck(show){
+  const q=dr.qs[dr.i];if(q.you!=null)return;
+  if(show){q.you="—";q.ok=false}
+  else{
+    const raw=$("#dr-in").value.trim(),g=parse(raw);
+    if(!raw||!(isFinite(g)&&g>=0)){toast("Type a number first, like 1.3M or 450");return}
+    q.you=raw;q.ok=Math.abs(g-q.a)/Math.abs(q.a)<=(q.tol||.01);
+  }
+  q.ms=Date.now()-dr.qt;
+  if(q.ok){dr.combo++;dr.maxc=Math.max(dr.maxc,dr.combo)}else dr.combo=0;
+  renderDrills();
+  const card=$("#dr-card");
+  if(q.ok){sfx.ok();flash(card,"okf");if(dr.combo>=3)pop(card,"Combo ×"+dr.combo);clearTimeout(drAuto);drAuto=setTimeout(()=>{if(dr&&dr.ph==="q"&&dr.qs[dr.i]===q)drNext()},900)}
+  else{if(!show){sfx.bad();buzz([40,40,60]);flash(card,"shake")}if(!coarse())$("#dr-next")?.focus()}
+}
+function drNext(){
+  clearTimeout(drAuto);
+  if(dr.i<dr.qs.length-1){dr.i++;dr.qt=Date.now();renderDrills();if(!coarse())$("#dr-in")?.focus();return}
+  clearInterval(drTick);
+  const m=DMM[dr.m],sc=dr.qs.filter(q=>q.ok).length,pct=Math.round(100*sc/dr.qs.length),sec=Math.max(1,Math.round((Date.now()-dr.t0)/1000));
+  const d=S.dr[dr.m]||{bp:0,c:0,s:0},idx=DM.indexOf(m);
+  const before=drStars(dr.m),nextLockedBefore=DM[idx+1]?!drUnlocked(idx+1):false;
+  dr.prev=d.bc!=null?{c:d.bc,t:d.bsec}:null;
+  dr.nb=better(sc,sec,d.bc,d.bsec);
+  S.dr[dr.m]={...d,bp:Math.max(d.bp||0,pct),c:(d.c||0)+sc,s:(d.s||0)+1,bt:pct===100?Math.min(d.bt||1e9,sec):(d.bt||0),bc:dr.nb?sc:d.bc,bsec:dr.nb?sec:d.bsec};
+  if(S.dr[dr.m].bt===1e9)S.dr[dr.m].bt=0;
+  dr.runStars=pct===100&&sec<=DT(m)?3:pct>=90?2:pct>=70?1:0;
+  dr.gained=drStars(dr.m)>before;dr.unlocked=nextLockedBefore&&drUnlocked(idx+1)?DM[idx+1]:null;
+  dr.ph="end";dr.sec=sec;dr.sc=sc;persist();renderDrills();scrollTo(0,0);
+  if(dr.gained||dr.unlocked||dr.runStars===3||(dr.nb&&dr.prev)){sfx.win();confetti();buzz([30,60,30])}else if(dr.runStars)sfx.win();else sfx.tick();
+}
+function renderDrills(){
+  const V=$("#v-drills");
+  document.body.classList.toggle("focus",!!(dr&&dr.ph==="q"));
+  if(!dr||!DMM[dr.m]||dr.ph==="list"){
+    const tot=DM.reduce((s,m)=>s+drStars(m.id),0),mast=DM.filter(m=>m.id!=="mix"&&drStars(m.id)>=2).length,nid=drNextId(),started=Object.keys(S.dr||{}).length>0;
+    V.innerHTML=`<div class="dtop"><h2>Shortcut drills</h2>${soundBtn()}</div>
+    <div class="dsum">
+      <div class="dst"><b>${tot}<span>/${3*DM.length}</span></b><span>stars</span></div>
+      <div class="dst"><b>${mast}<span>/${DM.length-1}</span></b><span>mastered</span></div>
+      <button class="btn dcont" data-m="${nid}">${started?"Continue":"Start"}: ${esc(DMM[nid].n)}</button>
+    </div>
+    <p class="small dhow">A clock runs while you work, with no time limit per question. Your personal best is your most correct answers, and a faster time wins a tie. One star at 70%, two at 90% (mastered), three for a perfect set in under 2 minutes. Earn a star to unlock the next trick.</p>
+    <ol class="path">${DM.map((m,i)=>{const st=drStars(m.id),un=drUnlocked(i),cur=m.id===nid,b=drBest(m.id);return`<li class="pn${un?"":" lock"}${cur?" cur":""}${st===3?" gold":""}" style="--o:${[0,1,2,1,0,-1,-2,-1][i%8]}"><button class="node" data-m="${m.id}" data-i="${i}" aria-label="${esc(m.n)}${un?"":", locked"}">${un?(m.id==="mix"?"★":i+1):lockSVG}</button><div class="pl"><b>${esc(m.n)}</b>${stars3(st)}${b?`<span class="hsl">Best ${b}</span>`:""}</div></li>`}).join("")}</ol>
+    <a class="nbcard" href="#numbers"><b>Number bank flashcards ›</b><span class="small">Memorize the 30 numbers you'll use in every case. ${mastered()}/${N.length} mastered.</span></a>`;
+    $$("#v-drills [data-m]").forEach(b=>b.onclick=()=>{const i=+(b.dataset.i??DM.findIndex(x=>x.id===b.dataset.m));if(!drUnlocked(i)){sfx.bad();toast(DM[i].id==="mix"?"Earn a star on every method to unlock the final mix":"Earn 1 star on \""+DM[i-1].n+"\" to unlock this");return}dr={m:b.dataset.m,ph:"lesson"};renderDrills();scrollTo(0,0)});
+    return;
+  }
+  const m=DMM[dr.m],idx=DM.indexOf(m),d=S.dr[m.id],NQ=m.id==="mix"?15:10;
+  if(dr.ph==="lesson"){
+    V.innerHTML=`<div class="drv"><div class="dqtop"><button class="btn xbtn" id="dr-all" aria-label="Back to all drills">←</button><span class="small" style="flex:1">${m.id==="mix"?"Final mix":"Method "+(idx+1)+" of "+(DM.length-1)}</span>${soundBtn()}</div>
+    <div class="fc dcard"><div class="dmeta"><span class="tag">${esc(m.tag)}</span>${stars3(drStars(m.id))}</div><h2>${esc(m.n)}</h2>
+    <ul>${m.rule.map(r=>`<li>${esc(r)}</li>`).join("")}</ul>
+    <div class="dex"><b>Example: ${esc(m.ex.q)}</b><ol style="margin-top:6px">${m.ex.s.map(s=>`<li>${esc(s)}</li>`).join("")}</ol></div>
+    <p style="margin:0;opacity:.95">The clock starts when you begin and runs for the whole set. Take as long as you need on each problem.</p>
+    ${drBest(m.id)?`<p style="margin:0;opacity:.95">Your best: <b>${drBest(m.id)}</b>. Beat it with more correct answers, or the same score in less time.</p>`:""}
+    <button class="btn primary big" id="dr-go">Start the clock (${NQ} problems)</button></div></div>`;
+    $("#dr-go").onclick=()=>drStart(m.id);
+  }else if(dr.ph==="q"){
+    const q=dr.qs[dr.i],ans=q.you!=null,sc=dr.qs.filter(x=>x.ok).length;
+    V.innerHTML=`<div class="drv"><div class="dqtop"><button class="btn xbtn" id="dr-all" aria-label="Quit this set">✕</button><div class="segs" aria-label="Problem ${dr.i+1} of ${dr.qs.length}">${dr.qs.map((x,i)=>`<i class="${x.you==null?(i===dr.i?"now":""):x.ok?"g":"r"}"></i>`).join("")}</div>${soundBtn()}</div>
+    <div class="fc dcard" id="dr-card">
+      <div class="dmeta"><span class="tag">${esc(q.mn||m.n)}</span><span class="dclock">${clockSVG}<b id="dr-clock">0:00</b></span></div>
+      <div class="dsub"><span>${dr.i+1} of ${dr.qs.length} · ${sc} right</span><span class="combo">${dr.combo>=2?"Combo ×"+dr.combo:""}</span></div>
+      <div class="dq">${esc(q.q)}${m.est||q.tol>.05?` <span class="estt">estimate</span>`:""}</div>
+      <input id="dr-in" autocomplete="off" placeholder="${m.pf?"e.g. 12.5":"e.g. 1.3M or 450"}" ${ans?"disabled":""}>
+      <div id="dr-fb" aria-live="polite">${ans?`<div class="dfb ${q.ok?"good":"badf"}"><b>${q.ok?"Correct!":q.you==="—"?"Here's how:":"Not quite."}</b> ${esc(q.q)} = <b>${esc(drShow(m,q,q.a))}</b>${q.ok||noYou(q)?"":` <span style="opacity:.85">(you said ${esc(q.you)})</span>`}${q.ok?"":`<ol>${q.s.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>`}</div>`:""}</div>
+      ${ans?`<button class="btn primary big" id="dr-next">${dr.i<dr.qs.length-1?(q.ok?"Next":"Got it, next"):"See results"}</button>`:`${keypadHTML("dr-in")}<div class="row" style="margin:0"><button class="btn primary desk" id="dr-chk">Check</button><button class="btn" id="dr-show">Show me how</button></div>`}
+    </div></div>`;
+    const inp=$("#dr-in");
+    if(ans)inp.value=noYou(q)?"":q.you;else{prepInput(inp);inp.onkeydown=e=>{if(e.key==="Enter")drCheck()}}
+    kpHandlers["dr-in"]=()=>drCheck();
+    if($("#dr-chk"))$("#dr-chk").onclick=()=>drCheck();
+    if($("#dr-show"))$("#dr-show").onclick=()=>drCheck(true);
+    if($("#dr-next"))$("#dr-next").onclick=drNext;
+    drClock();
+  }else{
+    const sc=dr.sc,next=DM[idx+1],avg=(dr.sec/dr.qs.length).toFixed(1);
+    const head=dr.nb&&dr.prev?"New personal best!":dr.unlocked?`New trick unlocked: ${dr.unlocked.n}!`:dr.runStars===3?"Perfect and fast. Three stars!":dr.runStars===2?"Mastered! This trick is yours.":dr.runStars===1?"One star. Get 9 right for mastery.":"Read the steps on the misses below, then try again.";
+    const sub=dr.prev?(dr.nb?`Previous best: ${dr.prev.c}/${NQ} in ${mmss(dr.prev.t)}`:`Your best: ${dr.prev.c}/${NQ} in ${mmss(dr.prev.t)}. `+(sc<dr.prev.c?`Get ${dr.prev.c-sc} more right to catch it.`:`Same score: finish under ${mmss(dr.prev.t)} to beat it.`)):"First run on the board. Now beat it.";
+    V.innerHTML=`<div class="drv"><div class="dqtop"><button class="btn xbtn" id="dr-all" aria-label="Back to all drills">←</button><span class="small" style="flex:1">${esc(m.n)}</span>${soundBtn()}</div>
+    <div class="fc dcard dendc">
+      <div class="bigstars">${[0,1,2].map(i=>`<span class="bs${i<dr.runStars?" on":""}" style="animation-delay:${(.15+i*.22).toFixed(2)}s">${starSVG(i<dr.runStars)}</span>`).join("")}</div>
+      <div class="dresult${dr.nb&&dr.prev?" hs":""}"><b>${sc}/${NQ}</b><span>in</span><b>${mmss(dr.sec)}</b></div>
+      <p class="dmsg">${esc(head)}</p>
+      <p style="margin:0;opacity:.9">${esc(sub)}</p>
+      <div class="endstats">
+        <div><b>${Math.round(100*sc/NQ)}%</b><span>accuracy</span></div>
+        <div><b>${avg}s</b><span>per problem</span></div>
+        <div><b>${dr.maxc}</b><span>best combo</span></div>
+        <div><b>+${sc*2}</b><span>XP</span></div>
+      </div>
+      <div class="row endbtns" style="margin:0">${dr.runStars>=2&&next?`<button class="btn primary big" id="dr-nx">Next: ${esc(next.n)}</button><button class="btn" id="dr-again">Play again</button>`:`<button class="btn primary big" id="dr-again">Play again</button>${next&&drUnlocked(idx+1)?`<button class="btn" id="dr-nx">Next: ${esc(next.n)}</button>`:""}`}</div>
+    </div>
+    <h3 style="font-size:22px;margin-top:24px">Review</h3>
+    <ol class="rev">${dr.qs.map(q=>`<li class="${q.ok?"ok":"miss"}"><div class="rq"><span class="rs">${q.ok?"Correct":"Missed"}</span><b>${esc(q.q)} = ${esc(drShow(m,q,q.a))}</b>${q.ok?`<span class="small">${(q.ms/1000).toFixed(1)}s</span>`:noYou(q)?"":`<span class="small">You said ${esc(q.you)}</span>`}</div>${q.ok?"":`<p>${q.s.map(esc).join(" → ")}</p>`}</li>`).join("")}</ol></div>`;
+    $("#dr-again").onclick=()=>drStart(m.id);
+    if($("#dr-nx"))$("#dr-nx").onclick=()=>{dr={m:next.id,ph:"lesson"};renderDrills();scrollTo(0,0)};
+  }
+  $("#dr-all").onclick=()=>{clearTimeout(drAuto);clearInterval(drTick);dr=null;renderDrills();scrollTo(0,0)};
+}
+
+/* ---------- backup / transfer ---------- */
+function bkCode(){return"SG1:"+btoa(unescape(encodeURIComponent(JSON.stringify(S))))}
+$("#bk-copy").onclick=async()=>{
+  const c=bkCode(),o=$("#bk-out");o.hidden=false;o.value=c;
+  try{await navigator.clipboard.writeText(c);$("#bk-msg").textContent="Copied. Paste it into the other version's Stats tab."}
+  catch(e){o.focus();o.select();$("#bk-msg").textContent="Your browser blocked copying. The code is selected above: copy it yourself."}
+};
+$("#bk-load").onclick=()=>{
+  const raw=$("#bk-in").value.replace(/\s+/g,"");
+  try{
+    if(!raw.startsWith("SG1:"))throw 0;
+    const imp=JSON.parse(decodeURIComponent(escape(atob(raw.slice(4)))));
+    if(!imp||typeof imp!=="object"||!imp.att)throw 0;
+    S=merge(S,imp);saveLocal();
+    if(dbOK){for(const id of Object.keys(S.att))put(base+"/"+id,{k:"a",...S.att[id]});put(base+"/profile",profile())}
+    $("#bk-in").value="";
+    $("#bk-msg").textContent="Loaded. You now have "+new Set(atts().map(a=>a.p)).size+" cases done and "+totalXP().toLocaleString()+" XP.";
+    sfx.win();renderHeader();renderProgress();
+  }catch(e){$("#bk-msg").textContent="That code didn't work. Copy the whole thing, starting with SG1:";sfx.bad()}
+};
+
+/* ---------- number bank drawer ---------- */
+function renderNB(){
+  const q=$("#nb-q").value.trim().toLowerCase();
+  const list=N.filter(n=>!q||(n.l+" "+n.g+" "+n.tip).toLowerCase().includes(q));
+  const groups=[...new Set(list.map(n=>n.g))];
+  $("#nb-list").innerHTML=groups.map(g=>`<h4>${esc(g)}</h4>`+list.filter(n=>n.g===g).map(n=>`<div class="nbr"><span>${esc(n.l)}</span><b>${esc(n.s)}</b>${n.tip?`<span class="small">${esc(n.tip)}</span>`:""}</div>`).join("")).join("")||`<p class="small">No match.</p>`;
+}
+let nbFrom=null;
+function openNB(){nbFrom=document.activeElement;renderNB();$("#nb").classList.add("open");$("#nb").setAttribute("aria-hidden","false");if(!coarse())$("#nb-q").focus();else $("#nb-x").focus()}
+function closeNB(){if(!$("#nb").classList.contains("open"))return;$("#nb").classList.remove("open");$("#nb").setAttribute("aria-hidden","true");nbFrom?.focus?.();nbFrom=null}
+$("#nb-x").onclick=closeNB;$("#nb-q").oninput=renderNB;
+addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#nb").classList.contains("open"))closeNB()});
+
+/* ---------- routing ---------- */
+const VIEWS=["today","case","library","sprint","drills","numbers","progress"];
+function route(){
+  let v=location.hash.slice(1)||"today";
+  if(v==="case"&&!cur&&held)resumeCase();
+  if(!VIEWS.includes(v)||(v==="case"&&!cur))v="today";
+  $$("main > section.view").forEach(s=>s.hidden=s.id!=="v-"+v);
+  $$("nav a").forEach(a=>a.setAttribute("aria-current",a.getAttribute("href")==="#"+v?"page":"false"));
+  if(v!=="case"){clearInterval(tick);closeNB()}
+  document.body.classList.remove("focus");if(v!=="drills")clearInterval(drTick);
+  $("#nav-case").hidden=!(live()&&!(v==="case"&&cur===live()));
+  if(v!=="sprint"&&sp.on)spEnd();
+  ({today:renderToday,case:renderCase,library:renderLibrary,sprint:renderSprint,drills:renderDrills,numbers:renderNumbers,progress:renderProgress})[v]();
+}
+function renderAll(){renderHeader();const v=location.hash.slice(1);if(v!=="case"&&v!=="sprint")route()}
+addEventListener("hashchange",route);
+
+const H=window.claude?.hot;
+H?.snapshot?.(()=>({cur,held,lf,dr}));
+$("#nav-case").onclick=e=>{e.preventDefault();resumeCase();if(location.hash==="#case")route();else location.hash="case"};
+function start(d){
+  if(d&&d.cur&&PM[d.cur.id])cur=d.cur;
+  if(d&&d.held&&PM[d.held.id])held=d.held;
+  if(!cur&&!held){try{restoreDraft(JSON.parse(localStorage.getItem(DK)))}catch(e){}}
+  if(d&&d.lf)lf=d.lf;
+  if(d&&d.dr&&d.dr.m)dr=d.dr;
+  renderHeader();route();initDB();
+}
+H?.ready?H.ready(start):start(H?.data??{});
+}
+</script>
+<script>
+if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}
+</script>
+</body>
+</html>
